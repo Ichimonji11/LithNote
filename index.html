@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LithNote</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" id="meta-theme-color" content="#0F766E" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Mermaid.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME SYSTEM (Studio Paper / Midnight Slate / Sage Calm)
+       ========================================================================= */
+    :root, [data-theme="paper"] {
+      --bg-app: #F7F5F0;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F0EDE5;
+      --border-color: #E6E2D8;
+      --text-primary: #1C1917;
+      --text-secondary: #57534E;
+      --text-muted: #78716C;
+      --accent: #0F766E;
+      --accent-soft: rgba(15, 118, 110, 0.10);
+      --accent-text: #0F766E;
+      --record: #E11D48;
+      --record-soft: rgba(225, 29, 72, 0.12);
+      --amber: #D97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --shadow-card: 0 2px 10px rgba(28, 25, 23, 0.04);
+      --nav-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    [data-theme="midnight"] {
+      --bg-app: #0B1120;
+      --bg-surface: #131C31;
+      --bg-subtle: #1B2742;
+      --border-color: #253454;
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent: #14B8A6;
+      --accent-soft: rgba(20, 184, 166, 0.15);
+      --accent-text: #2DD4BF;
+      --record: #F43F5E;
+      --record-soft: rgba(244, 63, 94, 0.18);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.25);
+      --nav-bg: rgba(11, 17, 32, 0.94);
+    }
+
+    [data-theme="sage"] {
+      --bg-app: #EDF3EE;
+      --bg-surface: #FAFDFB;
+      --bg-subtle: #E1ECE3;
+      --border-color: #CFE0D3;
+      --text-primary: #14281D;
+      --text-secondary: #3B5245;
+      --text-muted: #5C7366;
+      --accent: #15803D;
+      --accent-soft: rgba(21, 128, 61, 0.12);
+      --accent-text: #166534;
+      --record: #E11D48;
+      --record-soft: rgba(225, 29, 72, 0.12);
+      --amber: #B45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --shadow-card: 0 2px 12px rgba(20, 40, 29, 0.05);
+      --nav-bg: rgba(250, 253, 251, 0.93);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    /* Semantic Theme Utility Classes */
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+    .text-main { color: var(--text-primary); }
+    .text-sub { color: var(--text-secondary); }
+    .text-dim { color: var(--text-muted); }
+    .accent-bg { background-color: var(--accent); color: #FFFFFF; }
+    .accent-soft-bg { background-color: var(--accent-soft); color: var(--accent-text); }
+    .record-bg { background-color: var(--record); color: #FFFFFF; }
+    .record-soft-bg { background-color: var(--record-soft); color: var(--record); }
+    .border-theme { border-color: var(--border-color); }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 9999px; }
+
+    /* Recording Pulse */
+    @keyframes pulseRecord {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+      50% { box-shadow: 0 0 0 18px rgba(225, 29, 72, 0); }
+    }
+    .pulse-rec { animation: pulseRecord 1.5s infinite; }
+
+    /* Smooth View Fade */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-animate { animation: fadeSlide 0.22s ease-out; }
+
+    /* Mermaid SVG Zoom */
+    #mermaid-output svg {
+      max-width: none !important;
+      height: auto;
+      transform-origin: top left;
+      transition: transform 0.2s ease;
+    }
+
+    /* Print Stylesheet */
+    @media print {
+      body { background: #FFFFFF !important; color: #111827 !important; }
+      .no-print { display: none !important; }
+      .surface-card { box-shadow: none !important; border: 1px solid #D1D5DB !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="no-print sticky top-0 z-30 border-b border-theme backdrop-blur-md" style="background-color: var(--nav-bg);">
+    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl accent-bg flex items-center justify-center shadow-sm">
+          <i data-lucide="audio-waveform" class="w-5 h-5 stroke-[2.4]"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight leading-none text-main">LithNote</h1>
+          <p class="text-[11px] font-medium text-dim mt-0.5">Asisten Suara & Visual AI</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Theme Switcher + Network Pill -->
+      <div class="flex items-center gap-2">
+        <!-- PWA Install Button (muncul otomatis di Chrome Android) -->
+        <button onclick="installPWA()" id="btn-install-pwa" class="hidden accent-bg px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-xs font-bold shadow-sm active:scale-95 transition-all" title="Instal Aplikasi">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Instal</span>
+        </button>
+
+        <!-- Quick Theme Switcher -->
+        <button onclick="cycleTheme()" id="theme-switcher-btn" class="surface-subtle px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold text-sub hover:opacity-90 active:scale-95 transition-all" title="Ganti Tema">
+          <i id="theme-icon" data-lucide="sun" class="w-3.5 h-3.5"></i>
+          <span id="theme-label" class="hidden sm:inline">Studio Paper</span>
+        </button>
+
+        <!-- Online/Offline Indicator -->
+        <div class="surface-subtle px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-[11px] font-semibold text-sub">
+          <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="network-text">Online</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 w-full max-w-xl mx-auto px-4 pt-4 pb-24">
+
+    <!-- ==================== VIEW 1: BERANDA (PUSTAKA REKAMAN) ==================== -->
+    <section id="view-home" class="view-animate space-y-4">
+      <!-- Welcome / Quick Action Banner -->
+      <div class="surface-card rounded-3xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold text-dim uppercase tracking-wider">Pustaka Rekaman</p>
+          <h2 class="text-lg font-extrabold text-main mt-0.5"><span id="home-total-count">0</span> Catatan Suara</h2>
+          <p class="text-xs text-sub mt-0.5">Tersimpan aman 100% offline di perangkat</p>
+        </div>
+        <button onclick="switchView('record')" class="record-bg px-4 py-3 rounded-2xl font-bold text-xs flex items-center gap-2 shadow-md active:scale-95 transition-all shrink-0">
+          <i data-lucide="mic" class="w-4 h-4"></i>
+          Rekam Baru
+        </button>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <button onclick="setHomeTagFilter('Semua')" class="home-tag-btn px-3.5 py-1.5 rounded-full text-xs font-bold accent-bg shrink-0 transition-all" data-tag="Semua">Semua</button>
+        <button onclick="setHomeTagFilter('Rapat')" class="home-tag-btn px-3.5 py-1.5 rounded-full text-xs font-semibold surface-card text-sub shrink-0 transition-all" data-tag="Rapat">Rapat</button>
+        <button onclick="setHomeTagFilter('Kuliah')" class="home-tag-btn px-3.5 py-1.5 rounded-full text-xs font-semibold surface-card text-sub shrink-0 transition-all" data-tag="Kuliah">Kuliah</button>
+        <button onclick="setHomeTagFilter('Ide')" class="home-tag-btn px-3.5 py-1.5 rounded-full text-xs font-semibold surface-card text-sub shrink-0 transition-all" data-tag="Ide">Ide</button>
+        <button onclick="setHomeTagFilter('Lapangan')" class="home-tag-btn px-3.5 py-1.5 rounded-full text-xs font-semibold surface-card text-sub shrink-0 transition-all" data-tag="Lapangan">Lapangan</button>
+        <button onclick="setHomeTagFilter('Wawancara')" class="home-tag-btn px-3.5 py-1.5 rounded-full text-xs font-semibold surface-card text-sub shrink-0 transition-all" data-tag="Wawancara">Wawancara</button>
+      </div>
+
+      <!-- Recordings Grid/List -->
+      <div id="home-recordings-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: STUDIO REKAM PRO ==================== -->
+    <section id="view-record" class="hidden view-animate space-y-4">
+      <!-- Audio Processing Mode Card -->
+      <div class="surface-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-dim flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+            Filter Audio Real-Time
+          </span>
+          <span id="dsp-mode-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full accent-soft-bg">Fokus Vokal</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="setAudioMode('normal')" id="mode-btn-normal" class="p-2.5 rounded-2xl border text-center transition-all text-xs font-semibold surface-subtle text-sub">
+            <i data-lucide="mic" class="w-4 h-4 mx-auto mb-1"></i>
+            Normal
+          </button>
+          <button onclick="setAudioMode('vocal')" id="mode-btn-vocal" class="p-2.5 rounded-2xl border text-center transition-all text-xs font-bold accent-bg">
+            <i data-lucide="user-round-check" class="w-4 h-4 mx-auto mb-1"></i>
+            Fokus Vokal
+          </button>
+          <button onclick="setAudioMode('extreme')" id="mode-btn-extreme" class="p-2.5 rounded-2xl border text-center transition-all text-xs font-semibold surface-subtle text-sub">
+            <i data-lucide="shield-check" class="w-4 h-4 mx-auto mb-1"></i>
+            Anti-Bising
+          </button>
+        </div>
+
+        <p id="dsp-mode-desc" class="text-[11px] text-sub leading-relaxed">
+          High-Pass 100Hz + Low-Pass 3.5kHz + Boost Vokal 2kHz + Dynamics Compressor untuk memfokuskan suara pembicara.
+        </p>
+
+        <!-- Live Noise Gate Sensitivity Slider -->
+        <div class="pt-2 border-t border-theme space-y-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-semibold text-sub">Sensitivitas Smart Noise Gate</span>
+            <span id="rec-gate-val" class="font-mono-code font-bold" style="color: var(--accent);">-42 dB</span>
+          </div>
+          <input type="range" id="rec-gate-slider" min="-60" max="-20" step="1" value="-42" oninput="updateGateThreshold(this.value)" class="w-full accent-teal-600 cursor-pointer" />
+        </div>
+      </div>
+
+      <!-- Visualizer & Timer Studio Card -->
+      <div class="surface-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span id="rec-status-dot" class="w-2.5 h-2.5 rounded-full bg-stone-400"></span>
+            <span id="rec-status-text" class="text-xs font-bold uppercase tracking-wider text-dim">Siap Merekam</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="wake-status-pill" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full accent-soft-bg">Layar Terjaga</span>
+            <span id="gate-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full surface-subtle text-dim">Gate: Siaga</span>
+            <span id="db-badge" class="text-[11px] font-mono-code font-bold px-2 py-0.5 rounded-full surface-subtle text-sub">-60 dB</span>
+          </div>
+        </div>
+
+        <!-- Digital Timer -->
+        <div class="text-center py-1">
+          <div id="rec-timer" class="text-5xl font-extrabold tracking-tight font-mono-code text-main">00:00</div>
+        </div>
+
+        <!-- Real-Time Canvas Waveform -->
+        <div class="w-full h-28 rounded-2xl surface-subtle overflow-hidden relative">
+          <canvas id="waveform-canvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- dB Meter Bar -->
+        <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--bg-subtle);">
+          <div id="db-meter-fill" class="h-full w-0 rounded-full transition-all duration-75" style="background: linear-gradient(90deg, var(--accent), #F59E0B, var(--record));"></div>
+        </div>
+
+        <!-- Primary Controls -->
+        <div class="flex items-center justify-center gap-6 pt-2">
+          <button id="btn-pause" onclick="togglePauseRecording()" disabled class="w-13 h-13 p-3.5 rounded-2xl surface-subtle text-sub disabled:opacity-40 active:scale-95 transition-all" title="Jeda / Lanjutkan">
+            <i id="icon-pause" data-lucide="pause" class="w-5 h-5"></i>
+          </button>
+
+          <button id="btn-record" onclick="toggleRecording()" class="w-20 h-20 rounded-full record-bg flex items-center justify-center shadow-lg active:scale-95 transition-all">
+            <i id="icon-record" data-lucide="mic" class="w-8 h-8 stroke-[2.4]"></i>
+          </button>
+
+          <button id="btn-bookmark" onclick="openBookmarkModal()" disabled class="w-13 h-13 p-3.5 rounded-2xl surface-subtle disabled:opacity-40 active:scale-95 transition-all" style="color: var(--amber);" title="Tandai Momen">
+            <i data-lucide="bookmark-plus" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <p id="rec-hint" class="text-center text-xs text-dim">Tekan tombol merah untuk merekam secara offline</p>
+
+        <!-- Live Bookmarks Preview -->
+        <div id="live-bm-section" class="hidden pt-3 border-t border-theme space-y-2">
+          <p class="text-xs font-bold flex items-center gap-1.5" style="color: var(--amber);">
+            <i data-lucide="bookmark" class="w-3.5 h-3.5"></i> Momen Ditandai (<span id="live-bm-count">0</span>)
+          </p>
+          <div id="live-bm-list" class="space-y-1.5 max-h-28 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- Import Audio Card -->
+      <div class="surface-card rounded-3xl p-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl accent-soft-bg flex items-center justify-center shrink-0">
+            <i data-lucide="file-audio" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-main truncate">Impor File Audio</p>
+            <p class="text-[11px] text-dim truncate">MP3, WAV, M4A, OGG untuk analisis & visual AI</p>
+          </div>
+        </div>
+        <label class="px-4 py-2.5 rounded-xl accent-bg text-xs font-bold cursor-pointer active:scale-95 transition-all shrink-0">
+          Pilih File
+          <input type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" class="hidden" onchange="handleImportAudio(event)" />
+        </label>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: CARI & TAG GLOBAL ==================== -->
+    <section id="view-search" class="hidden view-animate space-y-4">
+      <div>
+        <h2 class="text-lg font-extrabold text-main">Cari & Tag Global</h2>
+        <p class="text-xs text-dim">Temukan kata di seluruh judul, transkrip, maupun bookmark</p>
+      </div>
+
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-dim absolute left-4 top-1/2 -translate-y-1/2"></i>
+        <input type="text" id="global-search-input" oninput="runGlobalSearch()" placeholder="Ketik kata kunci (misal: desain, surya, jadwal)..." class="w-full pl-11 pr-4 py-3 rounded-2xl surface-card text-sm text-main focus:outline-none focus:ring-2 focus:ring-teal-600/40" />
+      </div>
+
+      <div id="global-search-results" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== VIEW 4: PENGATURAN ==================== -->
+    <section id="view-settings" class="hidden view-animate space-y-4">
+      <div>
+        <h2 class="text-lg font-extrabold text-main">Pengaturan</h2>
+        <p class="text-xs text-dim">Tema tampilan, konfigurasi AI, dan manajemen penyimpanan</p>
+      </div>
+
+      <!-- Theme Selector Cards -->
+      <div class="surface-card rounded-3xl p-4 space-y-3">
+        <h3 class="text-sm font-bold text-main flex items-center gap-2">
+          <i data-lucide="palette" class="w-4 h-4" style="color: var(--accent);"></i> Tema Tampilan
+        </h3>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="setTheme('paper')" id="set-theme-paper" class="p-3 rounded-2xl border text-center space-y-1.5 transition-all">
+            <div class="w-7 h-7 rounded-full mx-auto border border-stone-300" style="background: #F7F5F0;"></div>
+            <span class="block text-[11px] font-bold">Studio Paper</span>
+          </button>
+          <button onclick="setTheme('midnight')" id="set-theme-midnight" class="p-3 rounded-2xl border text-center space-y-1.5 transition-all">
+            <div class="w-7 h-7 rounded-full mx-auto border border-slate-600" style="background: #0B1120;"></div>
+            <span class="block text-[11px] font-bold">Midnight Slate</span>
+          </button>
+          <button onclick="setTheme('sage')" id="set-theme-sage" class="p-3 rounded-2xl border text-center space-y-1.5 transition-all">
+            <div class="w-7 h-7 rounded-full mx-auto border border-emerald-300" style="background: #EDF3EE;"></div>
+            <span class="block text-[11px] font-bold">Sage Calm</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Gemini API Key -->
+      <div class="surface-card rounded-3xl p-4 space-y-3">
+        <h3 class="text-sm font-bold text-main flex items-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4" style="color: var(--accent);"></i> Gemini API Key (Opsional)
+        </h3>
+        <p class="text-xs text-sub leading-relaxed">
+          Kosongkan saat menggunakan preview di sini. Isi dengan API Key dari Google AI Studio jika Anda membungkus LithNote menjadi APK Android.
+        </p>
+        <div class="flex gap-2">
+          <input type="password" id="setting-api-key" placeholder="AIzaSy..." class="flex-1 px-3.5 py-2.5 rounded-xl surface-subtle text-sm text-main focus:outline-none" />
+          <button onclick="saveApiKey()" class="px-4 py-2.5 rounded-xl accent-bg text-xs font-bold active:scale-95">Simpan</button>
+        </div>
+      </div>
+
+      <!-- Storage Info -->
+      <div class="surface-card rounded-3xl p-4 space-y-3">
+        <h3 class="text-sm font-bold text-main flex items-center gap-2">
+          <i data-lucide="hard-drive" class="w-4 h-4" style="color: var(--accent);"></i> Penyimpanan Lokal (IndexedDB)
+        </h3>
+        <div class="flex items-center justify-between text-xs surface-subtle p-3 rounded-xl">
+          <span class="text-sub">Total Data Tersimpan</span>
+          <span id="storage-usage-text" class="font-mono-code font-bold text-main">Menghitung...</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="restoreDemoData()" class="py-2.5 px-3 rounded-xl surface-subtle text-xs font-bold text-sub active:scale-95">
+            Muat Ulang Demo
+          </button>
+          <button onclick="confirmClearAll()" class="py-2.5 px-3 rounded-xl record-soft-bg text-xs font-bold active:scale-95">
+            Hapus Semua Data
+          </button>
+        </div>
+      </div>
+
+      <!-- Backup & Restore JSON -->
+      <div class="surface-card rounded-3xl p-4 space-y-3">
+        <h3 class="text-sm font-bold text-main flex items-center gap-2">
+          <i data-lucide="database-backup" class="w-4 h-4" style="color: var(--accent);"></i> Cadangkan & Pulihkan Data
+        </h3>
+        <p class="text-xs text-sub leading-relaxed">
+          Ekspor seluruh catatan, transkrip, ringkasan, dan gambar topik ke file JSON agar aman saat pindah HP atau membersihkan cache browser.
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportBackupJSON()" class="py-2.5 px-3 rounded-xl accent-soft-bg text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Ekspor Backup
+          </button>
+          <label class="py-2.5 px-3 rounded-xl surface-subtle text-xs font-bold text-sub flex items-center justify-center gap-1.5 cursor-pointer active:scale-95">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Impor Backup
+            <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: DETAIL REKAMAN ==================== -->
+    <section id="view-detail" class="hidden view-animate space-y-4">
+      <!-- Top Action Bar -->
+      <div class="no-print flex items-center justify-between gap-2 flex-wrap">
+        <button onclick="switchView('home')" class="surface-card px-3 py-2 rounded-xl text-xs font-bold text-sub flex items-center gap-1.5 active:scale-95">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali
+        </button>
+        <div class="flex items-center gap-1.5">
+          <button onclick="exportVisualSummaryCardPNG()" class="accent-bg px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 active:scale-95 shadow-sm" title="Simpan Kartu Rangkuman PNG">
+            <i data-lucide="image-down" class="w-3.5 h-3.5"></i> Kartu PNG
+          </button>
+          <button onclick="copyForWhatsApp()" class="surface-card px-3 py-2 rounded-xl text-xs font-bold text-sub flex items-center gap-1.5 active:scale-95" title="Salin Teks WhatsApp">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> WA
+          </button>
+          <button onclick="window.print()" class="surface-card px-3 py-2 rounded-xl text-xs font-bold text-sub flex items-center gap-1.5 active:scale-95" title="Cetak / PDF">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Header Info + Sticky Pro Audio Player -->
+      <div class="surface-card rounded-3xl p-4 space-y-3.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap mb-1">
+              <span id="detail-tag-pill" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full accent-soft-bg">Rapat</span>
+              <span id="detail-status-pill" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full surface-subtle text-sub">Offline</span>
+            </div>
+            <h2 id="detail-title" class="text-lg font-extrabold text-main leading-snug break-words">Judul Rekaman</h2>
+            <p id="detail-meta" class="text-[11px] text-dim mt-1">-</p>
+          </div>
+          <button onclick="openEditTitleModal()" class="no-print p-2 rounded-xl surface-subtle text-sub active:scale-95" title="Edit Judul & Tag">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Pro Audio Player -->
+        <div class="no-print surface-subtle rounded-2xl p-3 space-y-2.5">
+          <audio id="detail-audio" class="hidden"></audio>
+          <!-- Timeline with Bookmark Dots -->
+          <div id="player-timeline" onclick="seekFromBar(event)" class="relative h-2.5 rounded-full cursor-pointer" style="background-color: var(--border-color);">
+            <div id="player-progress" class="h-full rounded-full w-0 pointer-events-none" style="background-color: var(--accent);"></div>
+            <div id="player-bm-layer" class="absolute inset-0 pointer-events-none"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono-code text-dim">
+            <span id="player-cur">00:00</span>
+            <span id="player-dur">00:00</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <button id="player-speed" onclick="cycleSpeed()" class="px-2.5 py-1.5 rounded-xl surface-card text-xs font-mono-code font-bold text-sub active:scale-95">1x</button>
+            <div class="flex items-center gap-3">
+              <button onclick="skipAudio(-10)" class="p-2 rounded-xl surface-card text-sub active:scale-95" title="Mundur 10 detik">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              </button>
+              <button onclick="togglePlayAudio()" class="w-11 h-11 rounded-full accent-bg flex items-center justify-center shadow-md active:scale-95">
+                <i id="player-play-icon" data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>
+              </button>
+              <button onclick="skipAudio(10)" class="p-2 rounded-xl surface-card text-sub active:scale-95" title="Maju 10 detik">
+                <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <button onclick="downloadCurrentAudio()" class="p-2 rounded-xl surface-card text-sub active:scale-95" title="Unduh File Audio">
+              <i data-lucide="download" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Analyze with AI Button -->
+        <div class="no-print">
+          <button id="btn-run-ai" onclick="analyzeCurrentRecordingWithAI()" class="w-full py-3 px-4 rounded-2xl accent-bg font-bold text-xs flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-all">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span id="btn-run-ai-text">Analisis Lengkap dengan AI (Transkrip + Visual Topik)</span>
+          </button>
+          <div id="ai-progress-box" class="hidden mt-2.5 p-3 rounded-2xl surface-subtle space-y-2">
+            <div class="flex items-center gap-2">
+              <div class="w-4 h-4 border-2 border-teal-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
+              <span id="ai-progress-label" class="text-xs font-semibold text-main">Memproses...</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--border-color);">
+              <div id="ai-progress-bar" class="h-full w-1/4 rounded-full transition-all duration-500" style="background-color: var(--accent);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail 4-Tab Bar -->
+      <div class="no-print grid grid-cols-4 gap-1 p-1 surface-card rounded-2xl">
+        <button onclick="switchDetailTab('visual')" id="dtab-visual" class="py-2 rounded-xl text-[11px] font-bold accent-bg transition-all">Visual Topik</button>
+        <button onclick="switchDetailTab('summary')" id="dtab-summary" class="py-2 rounded-xl text-[11px] font-semibold text-sub transition-all">Ringkasan</button>
+        <button onclick="switchDetailTab('transcript')" id="dtab-transcript" class="py-2 rounded-xl text-[11px] font-semibold text-sub transition-all">Transkrip</button>
+        <button onclick="switchDetailTab('ask')" id="dtab-ask" class="py-2 rounded-xl text-[11px] font-semibold text-sub transition-all">Tanya AI</button>
+      </div>
+
+      <!-- ===== DETAIL TAB 1: VISUAL TOPIK BERGAMBAR ===== -->
+      <div id="panel-visual" class="space-y-4">
+        <!-- 1. AI Topic Illustration Card -->
+        <div class="surface-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--accent);">
+              <i data-lucide="image" class="w-4 h-4"></i> Gambar Penjelas Topik
+            </h3>
+            <div class="no-print flex items-center gap-1.5">
+              <select id="visual-style-select" class="text-[11px] font-semibold surface-subtle text-main px-2.5 py-1.5 rounded-xl focus:outline-none">
+                <option value="Ilustrasi Infografis">Ilustrasi Infografis</option>
+                <option value="Sketchnote Papan Tulis">Sketchnote Papan Tulis</option>
+                <option value="Ilustrasi Editorial">Ilustrasi Editorial</option>
+              </select>
+              <button onclick="generateTopicIllustration()" id="btn-gen-image" class="px-3 py-1.5 rounded-xl accent-bg text-[11px] font-bold flex items-center gap-1 active:scale-95">
+                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Buat Gambar
+              </button>
+            </div>
+          </div>
+
+          <!-- Image Display Frame -->
+          <div id="topic-image-frame" class="w-full aspect-video rounded-2xl surface-subtle overflow-hidden relative flex items-center justify-center">
+            <img id="topic-image-el" class="hidden w-full h-full object-cover" alt="Ilustrasi Visual Topik" />
+            <div id="topic-image-placeholder" class="text-center p-6 space-y-2">
+              <i data-lucide="sparkles" class="w-8 h-8 mx-auto text-dim"></i>
+              <p class="text-xs font-semibold text-sub">Belum ada gambar penjelas topik</p>
+              <p class="text-[11px] text-dim">Klik "Buat Gambar" untuk menghasilkan ilustrasi visual dari isi rekaman</p>
+            </div>
+            <!-- Image Loading Overlay -->
+            <div id="topic-image-loading" class="hidden absolute inset-0 backdrop-blur-sm flex flex-col items-center justify-center gap-2" style="background-color: var(--nav-bg);">
+              <div class="w-7 h-7 border-3 border-teal-600 border-t-transparent rounded-full animate-spin"></div>
+              <p class="text-xs font-bold text-main">Menggambar ilustrasi topik...</p>
+            </div>
+          </div>
+
+          <div class="no-print flex items-center justify-between gap-2">
+            <p id="topic-image-caption" class="text-[11px] text-dim truncate flex-1">Visualisasi otomatis berdasarkan konsep utama rekaman.</p>
+            <button onclick="downloadTopicImagePNG()" class="px-3 py-1.5 rounded-xl surface-subtle text-[11px] font-bold text-sub flex items-center gap-1 active:scale-95 shrink-0">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh PNG
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Visual Topic Cards & Chronological Timeline -->
+        <div class="surface-card rounded-3xl p-4 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--accent);">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i> Papan Infografis & Alur Topik
+          </h3>
+          <div id="visual-topic-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- 3. Interactive Mermaid Mind Map -->
+        <div class="surface-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--accent);">
+              <i data-lucide="git-branch" class="w-4 h-4"></i> Mind Map Interaktif
+            </h3>
+            <div class="no-print flex items-center gap-1">
+              <button onclick="zoomMermaid(-0.15)" class="p-1.5 rounded-lg surface-subtle text-sub"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
+              <button onclick="resetMermaidZoom()" class="px-2 py-1 rounded-lg surface-subtle text-[11px] font-mono-code font-bold text-sub">100%</button>
+              <button onclick="zoomMermaid(0.15)" class="p-1.5 rounded-lg surface-subtle text-sub"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
+              <button onclick="downloadMindMapSVG()" class="px-2.5 py-1.5 rounded-lg accent-soft-bg text-[11px] font-bold flex items-center gap-1">
+                <i data-lucide="download" class="w-3 h-3"></i> SVG
+              </button>
+            </div>
+          </div>
+          <div class="w-full min-h-[200px] max-h-[380px] overflow-auto surface-subtle rounded-2xl p-4">
+            <div id="mermaid-output" class="flex justify-center"></div>
+          </div>
+        </div>
+
+        <!-- 4. Speaker Share & Sentiment Flow Charts -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="surface-card rounded-3xl p-4 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--accent);">
+              <i data-lucide="pie-chart" class="w-4 h-4"></i> Porsi Bicara
+            </h3>
+            <div class="max-w-[180px] mx-auto">
+              <canvas id="speaker-chart"></canvas>
+            </div>
+            <div id="speaker-legend" class="space-y-1.5"></div>
+          </div>
+
+          <div class="surface-card rounded-3xl p-4 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--accent);">
+              <i data-lucide="activity" class="w-4 h-4"></i> Alur Sentimen
+            </h3>
+            <div class="h-[180px] flex items-center">
+              <canvas id="sentiment-chart"></canvas>
+            </div>
+            <p class="text-[11px] text-dim text-center">Dinamika antusiasme & fokus sepanjang diskusi</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== DETAIL TAB 2: RINGKASAN ===== -->
+      <div id="panel-summary" class="hidden space-y-3">
+        <div class="surface-card rounded-3xl p-4 space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--accent);">
+            <i data-lucide="file-text" class="w-4 h-4"></i> Ringkasan Eksekutif
+          </h3>
+          <p id="summary-exec" class="text-sm text-main leading-relaxed">-</p>
+        </div>
+
+        <div class="surface-card rounded-3xl p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--accent);">
+            <i data-lucide="list-checks" class="w-4 h-4"></i> Poin Penting
+          </h3>
+          <ul id="summary-points" class="space-y-2 text-sm text-main"></ul>
+        </div>
+
+        <div class="surface-card rounded-3xl p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--accent);">
+            <i data-lucide="check-square" class="w-4 h-4"></i> Daftar Tugas (Action Items)
+          </h3>
+          <div id="summary-actions" class="space-y-2"></div>
+        </div>
+
+        <div class="surface-card rounded-3xl p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--amber);">
+            <i data-lucide="bookmark" class="w-4 h-4"></i> Momen Ditandai
+          </h3>
+          <div id="summary-bookmarks" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- ===== DETAIL TAB 3: TRANSKRIP INTERAKTIF ===== -->
+      <div id="panel-transcript" class="hidden space-y-3">
+        <div class="no-print surface-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <span class="text-xs text-sub">Ketuk baris untuk lompat audio</span>
+          <div class="flex items-center gap-3">
+            <button onclick="exportTranscriptTXT()" class="text-xs font-bold flex items-center gap-1 text-sub hover:opacity-80" title="Unduh Transkrip TXT">
+              <i data-lucide="file-down" class="w-3.5 h-3.5"></i> .TXT
+            </button>
+            <button onclick="openBulkRenameSpeakersModal()" class="text-xs font-bold flex items-center gap-1" style="color: var(--accent);">
+              <i data-lucide="users" class="w-3.5 h-3.5"></i> Ubah Nama
+            </button>
+          </div>
+        </div>
+        <div id="transcript-container" class="space-y-2.5"></div>
+      </div>
+
+      <!-- ===== DETAIL TAB 4: TANYA AI (CHAT INTERAKTIF) ===== -->
+      <div id="panel-ask" class="hidden space-y-3">
+        <div class="surface-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl accent-soft-bg flex items-center justify-center">
+              <i data-lucide="message-square-sparkles" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-main">Tanya AI tentang Rekaman Ini</h3>
+              <p class="text-[11px] text-dim">Dijawab berdasarkan transkrip lengkap beserta referensi waktunya</p>
+            </div>
+          </div>
+
+          <!-- Quick Prompt Chips -->
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="sendQuickQuestion('Apa keputusan akhirnya?')" class="px-3 py-1.5 rounded-full surface-subtle text-[11px] font-semibold text-sub hover:opacity-80">Apa keputusan akhirnya?</button>
+            <button onclick="sendQuickQuestion('Siapa yang bertanggung jawab atas tugas utama?')" class="px-3 py-1.5 rounded-full surface-subtle text-[11px] font-semibold text-sub hover:opacity-80">Siapa pegang tugas?</button>
+            <button onclick="sendQuickQuestion('Sebutkan hal paling krusial dan menitnya')" class="px-3 py-1.5 rounded-full surface-subtle text-[11px] font-semibold text-sub hover:opacity-80">Hal paling krusial?</button>
+          </div>
+
+          <!-- Chat History -->
+          <div id="ask-chat-history" class="space-y-2.5 max-h-72 overflow-y-auto pr-1 py-1"></div>
+
+          <!-- Input Row -->
+          <div class="flex gap-2 pt-2 border-t border-theme">
+            <input type="text" id="ask-ai-input" onkeydown="if(event.key==='Enter') sendAskAI()" placeholder="Tanyakan sesuatu tentang rekaman ini..." class="flex-1 px-3.5 py-2.5 rounded-xl surface-subtle text-sm text-main focus:outline-none" />
+            <button onclick="sendAskAI()" id="btn-ask-send" class="px-4 py-2.5 rounded-xl accent-bg text-xs font-bold flex items-center gap-1 active:scale-95">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 4-TAB ANDROID BOTTOM NAVIGATION ==================== -->
+  <nav class="no-print fixed bottom-0 left-0 right-0 z-30 border-t border-theme backdrop-blur-lg" style="background-color: var(--nav-bg);">
+    <div class="max-w-xl mx-auto grid grid-cols-4 h-16">
+      <button onclick="switchView('home')" id="nav-home" class="flex flex-col items-center justify-center gap-1 transition-all" style="color: var(--accent);">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">Beranda</span>
+      </button>
+      <button onclick="switchView('record')" id="nav-record" class="flex flex-col items-center justify-center gap-1 text-dim transition-all">
+        <i data-lucide="mic" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">Rekam</span>
+      </button>
+      <button onclick="switchView('search')" id="nav-search" class="flex flex-col items-center justify-center gap-1 text-dim transition-all">
+        <i data-lucide="search" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">Cari & Tag</span>
+      </button>
+      <button onclick="switchView('settings')" id="nav-settings" class="flex flex-col items-center justify-center gap-1 text-dim transition-all">
+        <i data-lucide="settings" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">Pengaturan</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== CUSTOM MODAL ==================== -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card rounded-3xl w-full max-w-sm p-5 space-y-4">
+      <h3 id="modal-title" class="text-base font-extrabold text-main">Judul</h3>
+      <div id="modal-body" class="text-sm text-sub space-y-3"></div>
+      <div id="modal-actions" class="flex items-center justify-end gap-2 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl surface-card text-xs font-bold text-main shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 max-w-[90vw]">
+    <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+    <span id="toast-msg">Notifikasi</span>
+  </div>
+
+  <script>
+    /* =========================================================================
+       LITHNOTE - STATE, CONFIG & CONSTANTS
+       ========================================================================= */
+    const DB_NAME = 'LithNoteStudioDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'recordings';
+
+    const THEMES = [
+      { id: 'paper', label: 'Studio Paper', icon: 'sun' },
+      { id: 'midnight', label: 'Midnight Slate', icon: 'moon' },
+      { id: 'sage', label: 'Sage Calm', icon: 'leaf' }
+    ];
+
+    const SPEAKER_PALETTE = ['#0F766E', '#E11D48', '#D97706', '#2563EB', '#7C3AED'];
+
+    const DSP_MODES = {
+      normal: { label: 'Normal', desc: 'Perekaman natural tanpa pemotongan frekuensi agresif, dengan kompresor ringan.' },
+      vocal: { label: 'Fokus Vokal', desc: 'High-Pass 100Hz + Low-Pass 3.5kHz + Boost Vokal 2kHz + Dynamics Compressor untuk memfokuskan suara pembicara.' },
+      extreme: { label: 'Anti-Bising', desc: 'Filter bandpass ketat (160Hz-3.2kHz) + Boost Vokal + Kompresor agresif + Real-time Smart Noise Gate.' }
+    };
+
+    let db = null;
+    let currentTheme = localStorage.getItem('lithnote_theme') || 'paper';
+    let homeTagFilter = 'Semua';
+    let currentAudioMode = 'vocal';
+    let gateThresholdDb = parseInt(localStorage.getItem('lithnote_gate_db') || '-42', 10);
+
+    // Recorder State
+    let isRecording = false, isPaused = false;
+    let audioCtx = null, rawStream = null, mediaRecorder = null;
+    let recordedChunks = [], liveBookmarks = [];
+    let recElapsedSec = 0, recTimerInt = null, animId = null;
+    let preAnalyser, postAnalyser, hpNode, lpNode, eqNode, compNode, gateNode;
+
+    // Detail State
+    let currentRec = null;
+    let currentAudioUrl = null;
+    let playbackRates = [0.75, 1, 1.25, 1.5, 2];
+    let speedIdx = 1;
+    let speakerChart = null, sentimentChart = null;
+    let mermaidZoom = 1;
+
+    /* =========================================================================
+       INITIALIZATION
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', async () => {
+      setTheme(currentTheme, false);
+      lucide.createIcons();
+
+      // Load saved settings
+      document.getElementById('setting-api-key').value = localStorage.getItem('lithnote_api_key') || '';
+      document.getElementById('rec-gate-slider').value = gateThresholdDb;
+      document.getElementById('rec-gate-val').textContent = `${gateThresholdDb} dB`;
+
+      updateNetworkUI();
+      window.addEventListener('online', updateNetworkUI);
+      window.addEventListener('offline', updateNetworkUI);
+
+      initCanvas();
+      window.addEventListener('resize', initCanvas);
+      setupAudioPlayer();
+
+      try {
+        await openDB();
+        const recs = await getAllRecordings();
+        if (recs.length === 0) {
+          await seedRichDemos();
+        }
+        await renderHomeList();
+        await updateStorageUsage();
+      } catch (e) {
+        showToast('Gagal membuka penyimpanan lokal', 'error');
+      }
+    });
+
+    function updateNetworkUI() {
+      const online = navigator.onLine;
+      document.getElementById('network-dot').className = `w-2 h-2 rounded-full ${online ? 'bg-emerald-500' : 'bg-amber-500'}`;
+      document.getElementById('network-text').textContent = online ? 'Online' : 'Offline';
+    }
+
+    /* =========================================================================
+       THEME SWITCHER
+       ========================================================================= */
+    function setTheme(themeId, notify = true) {
+      currentTheme = themeId;
+      document.documentElement.setAttribute('data-theme', themeId);
+      localStorage.setItem('lithnote_theme', themeId);
+      const themeColors = { paper: '#0F766E', midnight: '#0B1120', sage: '#15803D' };
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', themeColors[themeId] || '#0F766E');
+
+      const meta = THEMES.find(t => t.id === themeId) || THEMES[0];
+      document.getElementById('theme-icon').setAttribute('data-lucide', meta.icon);
+      document.getElementById('theme-label').textContent = meta.label;
+
+      // Update settings theme cards border
+      THEMES.forEach(t => {
+        const el = document.getElementById(`set-theme-${t.id}`);
+        if (el) {
+          el.style.borderColor = t.id === themeId ? 'var(--accent)' : 'var(--border-color)';
+          el.style.backgroundColor = t.id === themeId ? 'var(--accent-soft)' : 'transparent';
+        }
+      });
+
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: themeId === 'midnight' ? 'dark' : 'default',
+        securityLevel: 'loose',
+        flowchart: { curve: 'basis', padding: 14 }
+      });
+
+      if (currentRec && !document.getElementById('panel-visual').classList.contains('hidden')) {
+        renderMindMap();
+        renderCharts();
+      }
+      lucide.createIcons();
+      if (notify) showToast(`Tema: ${meta.label}`, 'info');
+    }
+
+    function cycleTheme() {
+      const idx = THEMES.findIndex(t => t.id === currentTheme);
+      const next = THEMES[(idx + 1) % THEMES.length];
+      setTheme(next.id, true);
+    }
+
+    /* =========================================================================
+       NAVIGATION, MODAL & TOAST
+       ========================================================================= */
+    function switchView(view) {
+      ['home', 'record', 'search', 'settings', 'detail'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      ['home', 'record', 'search', 'settings'].forEach(v => {
+        const btn = document.getElementById(`nav-${v}`);
+        const active = v === view || (view === 'detail' && v === 'home');
+        btn.style.color = active ? 'var(--accent)' : 'var(--text-muted)';
+      });
+      if (view === 'home') renderHomeList();
+      if (view === 'record') setTimeout(initCanvas, 60);
+      if (view === 'search') runGlobalSearch();
+      if (view === 'settings') updateStorageUsage();
+      lucide.createIcons();
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      const icon = document.getElementById('toast-icon');
+      icon.setAttribute('data-lucide', type === 'error' ? 'alert-circle' : type === 'info' ? 'info' : 'check-circle-2');
+      icon.style.color = type === 'error' ? 'var(--record)' : 'var(--accent)';
+      lucide.createIcons();
+      el.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0', 'pointer-events-none'), 3000);
+    }
+
+    function openModal(title, bodyHtml, actionsHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-actions').innerHTML = actionsHtml;
+      document.getElementById('custom-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeModal() { document.getElementById('custom-modal').classList.add('hidden'); }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+    function formatDate(ts) {
+      return new Date(ts).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /* =========================================================================
+       INDEXEDDB STORAGE & RICH DEMO SEEDER (WITH ARTISTIC VISUAL ILLUSTRATIONS)
+       ========================================================================= */
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains(STORE_NAME)) d.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function saveRecording(rec) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(rec);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function getAllRecordings() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.createdAt - a.createdAt));
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function deleteRecordingDB(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function clearAllDB() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function createDemoWavBlob(durationSec = 15, freq = 220) {
+      const sr = 16000, n = sr * durationSec;
+      const buf = new ArrayBuffer(44 + n * 2);
+      const v = new DataView(buf);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      ws(36, 'data'); v.setUint32(40, n * 2, true);
+      for (let i = 0; i < n; i++) {
+        const t = i / sr;
+        const env = Math.sin(Math.PI * (t % 3) / 3) * 0.1;
+        v.setInt16(44 + i * 2, Math.sin(2 * Math.PI * freq * t) * env * 32767, true);
+      }
+      return new Blob([buf], { type: 'audio/wav' });
+    }
+
+    // Procedural high-resolution artistic visual explainer generator for Demo Recordings
+    function createDemoIllustrationDataUrl(variant) {
+      const c = document.createElement('canvas');
+      c.width = 960; c.height = 540;
+      const ctx = c.getContext('2d');
+
+      if (variant === 'product') {
+        // Warm Editorial Infographic: Strategi Produk & Desain
+        const grad = ctx.createLinearGradient(0, 0, 960, 540);
+        grad.addColorStop(0, '#F7F5F0'); grad.addColorStop(1, '#E6F4F1');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, 960, 540);
+
+        // Decorative geometric accents
+        ctx.fillStyle = 'rgba(15, 118, 110, 0.08)';
+        ctx.beginPath(); ctx.arc(840, 90, 140, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(225, 29, 72, 0.07)';
+        ctx.beginPath(); ctx.arc(110, 470, 120, 0, Math.PI * 2); ctx.fill();
+
+        // Header badge & Title
+        ctx.fillStyle = '#0F766E';
+        ctx.beginPath(); ctx.roundRect(54, 42, 220, 34, 17); ctx.fill();
+        ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 15px Plus Jakarta Sans, sans-serif';
+        ctx.fillText('VISUAL EXPLAINER • RAPAT', 74, 64);
+
+        ctx.fillStyle = '#1C1917'; ctx.font = '800 34px Plus Jakarta Sans, sans-serif';
+        ctx.fillText('Strategi Produk & Desain Mobile', 54, 124);
+        ctx.fillStyle = '#57534E'; ctx.font = '500 18px Plus Jakarta Sans, sans-serif';
+        ctx.fillText('3 Pilar Utama Peluncuran Beta Akhir Bulan', 54, 156);
+
+        // 3 Illustrated Concept Pillars
+        const pillars = [
+          { x: 54, color: '#0F766E', num: '01', title: 'Mode Offline', sub: 'Rekam & simpan lokal\ntanpa sinyal di lapangan' },
+          { x: 354, color: '#E11D48', num: '02', title: 'Desain Hangat', sub: 'Tema Studio Paper &\nnavigasi 4 tab Android' },
+          { x: 654, color: '#D97706', num: '03', title: 'Visual AI', sub: 'Ilustrasi topik otomatis\n& ekspor kartu PNG' }
+        ];
+        pillars.forEach(p => {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.shadowColor = 'rgba(28,25,23,0.08)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+          ctx.beginPath(); ctx.roundRect(p.x, 195, 252, 240, 24); ctx.fill();
+          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.roundRect(p.x + 22, 220, 56, 36, 12); ctx.fill();
+          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 18px JetBrains Mono, monospace';
+          ctx.fillText(p.num, p.x + 36, 244);
+
+          ctx.fillStyle = '#1C1917'; ctx.font = '800 22px Plus Jakarta Sans, sans-serif';
+          ctx.fillText(p.title, p.x + 22, 296);
+
+          ctx.fillStyle = '#57534E'; ctx.font = '500 16px Plus Jakarta Sans, sans-serif';
+          p.sub.split('\n').forEach((line, i) => ctx.fillText(line, p.x + 22, 330 + i * 24));
+        });
+
+        // Bottom Timeline Arrow
+        ctx.strokeStyle = '#0F766E'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(54, 482); ctx.lineTo(890, 482); ctx.stroke();
+        ctx.fillStyle = '#0F766E'; ctx.font = 'bold 15px Plus Jakarta Sans, sans-serif';
+        ctx.fillText('Minggu 1: Desain UI   →   Minggu 2: Uji Audio   →   Minggu 4: Rilis Beta', 54, 512);
+      } else {
+        // Renewable Energy Infographic: Energi Terbarukan
+        const grad = ctx.createLinearGradient(0, 0, 960, 540);
+        grad.addColorStop(0, '#EDF7F2'); grad.addColorStop(1, '#FEF9E7');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, 960, 540);
+
+        // Sun graphic
+        ctx.fillStyle = '#F59E0B';
+        ctx.beginPath(); ctx.arc(820, 110, 58, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
+        ctx.beginPath(); ctx.arc(820, 110, 86, 0, Math.PI * 2); ctx.fill();
+
+        // Badge & Title
+        ctx.fillStyle = '#15803D';
+        ctx.beginPath(); ctx.roundRect(54, 42, 230, 34, 17); ctx.fill();
+        ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 15px Plus Jakarta Sans, sans-serif';
+        ctx.fillText('VISUAL EXPLAINER • KULIAH', 74, 64);
+
+        ctx.fillStyle = '#14281D'; ctx.font = '800 34px Plus Jakarta Sans, sans-serif';
+        ctx.fillText('Sistem Energi Terbarukan Modern', 54, 124);
+        ctx.fillStyle = '#3B5245'; ctx.font = '500 18px Plus Jakarta Sans, sans-serif';
+        ctx.fillText('Alur Konversi Surya & Angin ke Jaringan Listrik Pintar (Smart Grid)', 54, 156);
+
+        // Flow Diagram Boxes
+        const nodes = [
+          { x: 54, bg: '#FEF3C7', border: '#F59E0B', title: 'Panel Surya', desc: 'Efisiensi 22%–26%\nFotovoltaik Silikon' },
+          { x: 354, bg: '#DCFCE7', border: '#16A34A', title: 'Baterai Grid', desc: 'Penyimpanan LFP\nStabilisasi Beban' },
+          { x: 654, bg: '#E0F2FE', border: '#0284C7', title: 'Smart Grid', desc: 'Distribusi AI\nHemat Energi 35%' }
+        ];
+        nodes.forEach((n, idx) => {
+          ctx.fillStyle = n.bg; ctx.strokeStyle = n.border; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(n.x, 215, 240, 190, 22); ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#14281D'; ctx.font = '800 22px Plus Jakarta Sans, sans-serif';
+          ctx.fillText(n.title, n.x + 24, 270);
+          ctx.fillStyle = '#3B5245'; ctx.font = '500 16px Plus Jakarta Sans, sans-serif';
+          n.desc.split('\n').forEach((l, i) => ctx.fillText(l, n.x + 24, 310 + i * 26));
+
+          if (idx < 2) {
+            ctx.fillStyle = '#15803D'; ctx.font = 'bold 28px sans-serif';
+            ctx.fillText('➔', n.x + 258, 318);
+          }
+        });
+
+        ctx.fillStyle = '#166534'; ctx.font = 'bold 16px Plus Jakarta Sans, sans-serif';
+        ctx.fillText('Kesimpulan: Kombinasi Surya + Baterai LFP menurunkan emisi karbon hingga 68% pada 2030.', 54, 478);
+      }
+      return c.toDataURL('image/png');
+    }
+
+    async function seedRichDemos() {
+      const demo1 = {
+        id: 'demo-strategi-produk',
+        title: 'Rapat Strategi Produk & Desain',
+        tag: 'Rapat',
+        createdAt: Date.now() - 1800 * 1000,
+        duration: 15,
+        audioMode: 'vocal',
+        mimeType: 'audio/wav',
+        audioBlob: createDemoWavBlob(15, 220),
+        bookmarks: [
+          { timeSec: 4, note: 'Keputusan tema Studio Paper' },
+          { timeSec: 10, note: 'Target rilis beta akhir bulan' }
+        ],
+        status: 'analyzed',
+        topicImageUrl: createDemoIllustrationDataUrl('product'),
+        chatHistory: [],
+        analysis: {
+          title: 'Rapat Strategi Produk & Desain',
+          tag: 'Rapat',
+          executiveSummary: 'Tim produk dan desain menyepakati peluncuran versi beta pada akhir bulan ini dengan fokus utama pada tampilan Studio Paper yang nyaman di mata, perekaman offline yang stabil, serta fitur visualisasi topik bergambar otomatis.',
+          keyPoints: [
+            'Tema default diubah ke Studio Paper (putih gading hangat) dengan aksen Deep Teal.',
+            'Tab Visual Topik wajib menampilkan gambar ilustrasi penjelas topik, bukan hanya Mind Map.',
+            'Pengujian kualitas peredam bising di ruang publik dijadwalkan minggu depan.'
+          ],
+          actionItems: [
+            { task: 'Finalisasi desain 4 tab navigasi Android & tema Sage Calm', assignee: 'Rina', done: true },
+            { task: 'Integrasi generator gambar ilustrasi topik AI', assignee: 'Andi', done: false },
+            { task: 'Uji coba Smart Noise Gate di kafe bising', assignee: 'Budi', done: false }
+          ],
+          visualCards: [
+            { step: '01', title: 'Desain Studio Paper', desc: 'Latar putih gading hangat agar nyaman dibaca lama di layar HP.' },
+            { step: '02', title: 'Perekam Anti-Bising', desc: 'Filter bandpass vokal + kompresor + Smart Noise Gate real-time.' },
+            { step: '03', title: 'Visual Topik Bergambar', desc: 'Ilustrasi AI otomatis yang langsung menjelaskan inti pembicaraan.' },
+            { step: '04', title: 'Target Rilis Beta', desc: 'Peluncuran akhir bulan dengan fitur ekspor kartu PNG ke WhatsApp.' }
+          ],
+          speakers: [
+            { id: 'S1', name: 'Andi (Product)', percentage: 46 },
+            { id: 'S2', name: 'Rina (UI/UX)', percentage: 34 },
+            { id: 'S3', name: 'Budi (Audio QA)', percentage: 20 }
+          ],
+          sentimentFlow: [
+            { label: '00:00', score: 65 },
+            { label: '00:05', score: 82 },
+            { label: '00:10', score: 90 },
+            { label: '00:15', score: 88 }
+          ],
+          transcript: [
+            { startSec: 0, timestamp: '00:00', speakerId: 'S1', text: 'Pagi semuanya, hari ini kita kunci arah desain dan fitur visual untuk rilis beta akhir bulan.' },
+            { startSec: 4, timestamp: '00:04', speakerId: 'S2', text: 'Saya usulkan tema default Studio Paper putih gading hangat supaya jauh lebih elegan dan tidak melelahkan mata.' },
+            { startSec: 10, timestamp: '00:10', speakerId: 'S3', text: 'Setuju, untuk audionya Smart Noise Gate sudah saya kalibrasi dan siap diuji di lapangan minggu depan.' }
+          ],
+          mindmapCode: `flowchart TD
+  A[Strategi Produk & Desain] --> B[Tampilan UI/UX]
+  A --> C[Perekam Pro]
+  A --> D[Visual Topik AI]
+  B --> B1[Tema Studio Paper]
+  B --> B2[4 Tab Android]
+  C --> C1[Smart Noise Gate]
+  D --> D1[Ilustrasi Bergambar]
+  D --> D2[Ekspor Kartu PNG]`,
+          imagePrompt: 'Clean editorial infographic illustration explaining mobile app product strategy, warm ivory background, deep teal and coral accents, 3 clear pillars: Offline Recording, Warm UI Design, AI Visual Summary'
+        }
+      };
+
+      const demo2 = {
+        id: 'demo-kuliah-energi',
+        title: 'Catatan Kuliah: Energi Terbarukan',
+        tag: 'Kuliah',
+        createdAt: Date.now() - 7200 * 1000,
+        duration: 15,
+        audioMode: 'extreme',
+        mimeType: 'audio/wav',
+        audioBlob: createDemoWavBlob(15, 293),
+        bookmarks: [{ timeSec: 6, note: 'Efisiensi panel surya & baterai LFP' }],
+        status: 'analyzed',
+        topicImageUrl: createDemoIllustrationDataUrl('energy'),
+        chatHistory: [],
+        analysis: {
+          title: 'Catatan Kuliah: Energi Terbarukan',
+          tag: 'Kuliah',
+          executiveSummary: 'Kuliah membahas transisi energi bersih melalui integrasi panel surya efisiensi tinggi, penyimpanan baterai LFP, dan sistem Smart Grid berbasis AI untuk menekan emisi karbon hingga 68%.',
+          keyPoints: [
+            'Panel surya silikon modern mencapai efisiensi konversi 22% hingga 26%.',
+            'Baterai Lithium Iron Phosphate (LFP) krusial untuk mengatasi sifat intermiten energi surya.',
+            'Smart Grid mengatur distribusi beban listrik secara otomatis dan menghemat energi 35%.'
+          ],
+          actionItems: [
+            { task: 'Rangkum studi kasus PLTS skala kota untuk tugas minggu depan', assignee: 'Mahasiswa', done: false }
+          ],
+          visualCards: [
+            { step: '01', title: 'Generasi Surya', desc: 'Konversi cahaya matahari menjadi listrik DC efisiensi 22-26%.' },
+            { step: '02', title: 'Penyimpanan LFP', desc: 'Menyimpan cadangan daya saat siang untuk beban puncak malam.' },
+            { step: '03', title: 'Distribusi Smart Grid', desc: 'Penyeimbangan beban otomatis berbasis AI menghemat 35% daya.' },
+            { step: '04', title: 'Dampak Emisi', desc: 'Potensi penurunan emisi karbon sektor listrik hingga 68%.' }
+          ],
+          speakers: [
+            { id: 'S1', name: 'Prof. Hendra', percentage: 82 },
+            { id: 'S2', name: 'Dina (Mahasiswa)', percentage: 18 }
+          ],
+          sentimentFlow: [
+            { label: '00:00', score: 70 },
+            { label: '00:05', score: 78 },
+            { label: '00:10', score: 85 },
+            { label: '00:15', score: 84 }
+          ],
+          transcript: [
+            { startSec: 0, timestamp: '00:00', speakerId: 'S1', text: 'Hari ini kita mempelajari bagaimana panel surya modern bekerja bersama baterai LFP dalam jaringan Smart Grid.' },
+            { startSec: 6, timestamp: '00:06', speakerId: 'S2', text: 'Prof, apakah baterai LFP cukup tahan untuk menstabilkan beban puncak di malam hari?' },
+            { startSec: 11, timestamp: '00:11', speakerId: 'S1', text: 'Sangat cukup, justru kombinasi inilah yang mampu memangkas emisi karbon hingga 68 persen.' }
+          ],
+          mindmapCode: `flowchart TD
+  E[Energi Terbarukan] --> S[Panel Surya 26%]
+  E --> B[Baterai LFP]
+  E --> G[Smart Grid AI]
+  G --> H[Hemat Energi 35%]
+  B --> K[Emisi Turun 68%]`,
+          imagePrompt: 'Educational sketchnote infographic about modern renewable energy system: Solar panels to LFP grid battery to AI Smart Grid, clean mint and warm yellow palette'
+        }
+      };
+
+      await saveRecording(demo1);
+      await saveRecording(demo2);
+    }
+
+    /* =========================================================================
+       HOME VIEW (PUSTAKA REKAMAN)
+       ========================================================================= */
+    function setHomeTagFilter(tag) {
+      homeTagFilter = tag;
+      document.querySelectorAll('.home-tag-btn').forEach(btn => {
+        const active = btn.dataset.tag === tag;
+        btn.className = active
+          ? 'home-tag-btn px-3.5 py-1.5 rounded-full text-xs font-bold accent-bg shrink-0 transition-all'
+          : 'home-tag-btn px-3.5 py-1.5 rounded-full text-xs font-semibold surface-card text-sub shrink-0 transition-all';
+      });
+      renderHomeList();
+    }
+
+    async function renderHomeList() {
+      const all = await getAllRecordings();
+      document.getElementById('home-total-count').textContent = all.length;
+
+      const filtered = homeTagFilter === 'Semua' ? all : all.filter(r => (r.tag || 'Rapat') === homeTagFilter);
+      const container = document.getElementById('home-recordings-list');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="surface-card rounded-3xl p-8 text-center space-y-2">
+            <i data-lucide="folder-open" class="w-9 h-9 mx-auto text-dim"></i>
+            <p class="text-sm font-bold text-sub">Belum ada rekaman di kategori ini</p>
+            <p class="text-xs text-dim">Mulai rekam suara baru atau ganti filter kategori</p>
+          </div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = filtered.map(rec => {
+        const analyzed = rec.status === 'analyzed';
+        const thumb = rec.topicImageUrl
+          ? `<img src="${rec.topicImageUrl}" alt="Visual" class="w-16 h-16 rounded-2xl object-cover shrink-0 border border-theme" />`
+          : `<div class="w-16 h-16 rounded-2xl surface-subtle flex items-center justify-center shrink-0 text-dim"><i data-lucide="audio-waveform" class="w-6 h-6"></i></div>`;
+
+        return `
+          <div onclick="openDetail('${rec.id}')" class="surface-card rounded-3xl p-3.5 cursor-pointer active:scale-[0.99] transition-all flex items-center gap-3.5">
+            ${thumb}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full accent-soft-bg">${escapeHtml(rec.tag || 'Rapat')}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${analyzed ? 'accent-soft-bg' : 'surface-subtle text-dim'}">
+                  ${analyzed ? 'AI & Visual Siap' : 'Offline'}
+                </span>
+              </div>
+              <h3 class="text-sm font-extrabold text-main truncate">${escapeHtml(rec.title)}</h3>
+              <p class="text-[11px] text-dim mt-0.5 flex items-center gap-1.5">
+                <span>${formatDate(rec.createdAt)}</span> • <span class="font-mono-code font-semibold text-sub">${formatTime(rec.duration)}</span>
+              </p>
+            </div>
+            <button onclick="event.stopPropagation(); confirmDelete('${rec.id}')" class="p-2 rounded-xl surface-subtle text-dim hover:text-rose-500 shrink-0" title="Hapus">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function confirmDelete(id) {
+      openModal(
+        'Hapus Rekaman?',
+        '<p>Rekaman audio, transkrip, dan gambar visualnya akan dihapus permanen.</p>',
+        `<button onclick="closeModal()" class="px-3.5 py-2 rounded-xl surface-subtle text-xs font-bold text-sub">Batal</button>
+         <button onclick="execDelete('${id}')" class="px-4 py-2 rounded-xl record-bg text-xs font-bold">Hapus</button>`
+      );
+    }
+    async function execDelete(id) {
+      await deleteRecordingDB(id);
+      closeModal();
+      showToast('Rekaman dihapus');
+      await renderHomeList();
+    }
+
+    /* =========================================================================
+       STUDIO PEREKAM PRO (WEB AUDIO API DSP PIPELINE)
+       ========================================================================= */
+    function setAudioMode(mode) {
+      currentAudioMode = mode;
+      ['normal', 'vocal', 'extreme'].forEach(m => {
+        const btn = document.getElementById(`mode-btn-${m}`);
+        btn.className = m === mode
+          ? 'p-2.5 rounded-2xl border text-center transition-all text-xs font-bold accent-bg'
+          : 'p-2.5 rounded-2xl border text-center transition-all text-xs font-semibold surface-subtle text-sub';
+      });
+      document.getElementById('dsp-mode-badge').textContent = DSP_MODES[mode].label;
+      document.getElementById('dsp-mode-desc').textContent = DSP_MODES[mode].desc;
+      if (isRecording && audioCtx) {
+        applyDSP(mode);
+        showToast(`Filter diubah: ${DSP_MODES[mode].label}`, 'info');
+      }
+    }
+
+    function updateGateThreshold(val) {
+      gateThresholdDb = parseInt(val, 10);
+      localStorage.setItem('lithnote_gate_db', String(gateThresholdDb));
+      document.getElementById('rec-gate-val').textContent = `${gateThresholdDb} dB`;
+    }
+
+    function applyDSP(mode) {
+      if (!audioCtx || !hpNode) return;
+      const now = audioCtx.currentTime;
+      if (mode === 'normal') {
+        hpNode.frequency.setTargetAtTime(20, now, 0.04);
+        lpNode.frequency.setTargetAtTime(20000, now, 0.04);
+        eqNode.gain.setTargetAtTime(0, now, 0.04);
+        compNode.threshold.setTargetAtTime(-14, now, 0.04);
+        compNode.ratio.setTargetAtTime(2, now, 0.04);
+        gateNode.gain.setTargetAtTime(1.0, now, 0.04);
+      } else if (mode === 'vocal') {
+        hpNode.frequency.setTargetAtTime(100, now, 0.04);
+        lpNode.frequency.setTargetAtTime(3500, now, 0.04);
+        eqNode.frequency.setTargetAtTime(2000, now, 0.04);
+        eqNode.gain.setTargetAtTime(6, now, 0.04);
+        compNode.threshold.setTargetAtTime(-24, now, 0.04);
+        compNode.ratio.setTargetAtTime(4, now, 0.04);
+        gateNode.gain.setTargetAtTime(1.0, now, 0.04);
+      } else {
+        hpNode.frequency.setTargetAtTime(160, now, 0.04);
+        lpNode.frequency.setTargetAtTime(3200, now, 0.04);
+        eqNode.frequency.setTargetAtTime(2100, now, 0.04);
+        eqNode.gain.setTargetAtTime(8, now, 0.04);
+        compNode.threshold.setTargetAtTime(-30, now, 0.04);
+        compNode.ratio.setTargetAtTime(8, now, 0.04);
+      }
+    }
+
+    async function toggleRecording() {
+      if (!isRecording) await startRecording();
+      else stopRecording();
+    }
+
+    async function startRecording() {
+      try {
+        rawStream = await navigator.mediaDevices.getUserMedia({
+          audio: { noiseSuppression: true, echoCancellation: true, autoGainControl: true }
+        });
+
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(rawStream);
+
+        preAnalyser = audioCtx.createAnalyser(); preAnalyser.fftSize = 1024;
+        hpNode = audioCtx.createBiquadFilter(); hpNode.type = 'highpass';
+        lpNode = audioCtx.createBiquadFilter(); lpNode.type = 'lowpass';
+        eqNode = audioCtx.createBiquadFilter(); eqNode.type = 'peaking'; eqNode.Q.value = 1.2;
+        compNode = audioCtx.createDynamicsCompressor();
+        gateNode = audioCtx.createGain(); gateNode.gain.value = 1.0;
+        postAnalyser = audioCtx.createAnalyser(); postAnalyser.fftSize = 1024;
+
+        const dest = audioCtx.createMediaStreamDestination();
+        src.connect(preAnalyser);
+        preAnalyser.connect(hpNode);
+        hpNode.connect(lpNode);
+        lpNode.connect(eqNode);
+        eqNode.connect(compNode);
+        compNode.connect(gateNode);
+        gateNode.connect(postAnalyser);
+        postAnalyser.connect(dest);
+
+        applyDSP(currentAudioMode);
+
+        const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? 'audio/webm;codecs=opus' : 'audio/webm';
+        mediaRecorder = new MediaRecorder(dest.stream, { mimeType });
+        recordedChunks = []; liveBookmarks = []; recElapsedSec = 0;
+
+        mediaRecorder.ondataavailable = (e) => { if (e.data?.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          const blob = new Blob(recordedChunks, { type: mimeType });
+          const now = Date.now();
+          const newRec = {
+            id: 'rec-' + now,
+            title: `Rekaman ${new Date(now).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })} ${new Date(now).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`,
+            tag: 'Rapat',
+            createdAt: now,
+            duration: Math.max(1, recElapsedSec),
+            audioMode: currentAudioMode,
+            mimeType: mimeType.split(';')[0],
+            audioBlob: blob,
+            bookmarks: [...liveBookmarks],
+            status: 'offline',
+            topicImageUrl: null,
+            chatHistory: [],
+            analysis: null
+          };
+          await saveRecording(newRec);
+          showToast('Rekaman tersimpan offline');
+          openDetail(newRec.id);
+        };
+
+        mediaRecorder.start(250);
+        isRecording = true; isPaused = false;
+        setRecorderUI(true);
+        startRecTimer();
+        drawWaveformLoop();
+        setWakeLock(true);
+      } catch (e) {
+        showToast('Izin mikrofon ditolak atau tidak tersedia', 'error');
+      }
+    }
+
+    function togglePauseRecording() {
+      if (!isRecording || !mediaRecorder) return;
+      if (!isPaused) {
+        mediaRecorder.pause(); isPaused = true; clearInterval(recTimerInt);
+        document.getElementById('icon-pause').setAttribute('data-lucide', 'play');
+        document.getElementById('rec-status-text').textContent = 'Dijeda';
+      } else {
+        mediaRecorder.resume(); isPaused = false; startRecTimer();
+        document.getElementById('icon-pause').setAttribute('data-lucide', 'pause');
+        document.getElementById('rec-status-text').textContent = 'Merekam...';
+      }
+      lucide.createIcons();
+    }
+
+    function stopRecording() {
+      if (!isRecording) return;
+      isRecording = false; isPaused = false;
+      clearInterval(recTimerInt); cancelAnimationFrame(animId);
+      if (mediaRecorder?.state !== 'inactive') mediaRecorder.stop();
+      rawStream?.getTracks().forEach(t => t.stop());
+      audioCtx?.close(); audioCtx = null;
+      setRecorderUI(false);
+      clearCanvas();
+      setWakeLock(false);
+    }
+
+    function setRecorderUI(active) {
+      const btnRec = document.getElementById('btn-record');
+      document.getElementById('btn-pause').disabled = !active;
+      document.getElementById('btn-bookmark').disabled = !active;
+      if (active) {
+        btnRec.classList.add('pulse-rec');
+        document.getElementById('icon-record').setAttribute('data-lucide', 'square');
+        document.getElementById('rec-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse';
+        document.getElementById('rec-status-text').textContent = 'Merekam...';
+        document.getElementById('rec-hint').textContent = 'Tekan tombol merah untuk berhenti & simpan';
+      } else {
+        btnRec.classList.remove('pulse-rec');
+        document.getElementById('icon-record').setAttribute('data-lucide', 'mic');
+        document.getElementById('icon-pause').setAttribute('data-lucide', 'pause');
+        document.getElementById('rec-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-stone-400';
+        document.getElementById('rec-status-text').textContent = 'Siap Merekam';
+        document.getElementById('rec-timer').textContent = '00:00';
+        document.getElementById('db-meter-fill').style.width = '0%';
+        document.getElementById('db-badge').textContent = '-60 dB';
+        document.getElementById('gate-status-pill').textContent = 'Gate: Siaga';
+        document.getElementById('live-bm-section').classList.add('hidden');
+        document.getElementById('rec-hint').textContent = 'Tekan tombol merah untuk merekam secara offline';
+      }
+      lucide.createIcons();
+    }
+
+    function startRecTimer() {
+      clearInterval(recTimerInt);
+      recTimerInt = setInterval(() => {
+        recElapsedSec++;
+        document.getElementById('rec-timer').textContent = formatTime(recElapsedSec);
+      }, 1000);
+    }
+
+    function openBookmarkModal() {
+      const sec = recElapsedSec;
+      openModal(
+        `Tandai Momen (${formatTime(sec)})`,
+        `<input type="text" id="bm-input" placeholder="Catatan singkat..." class="w-full px-3.5 py-2.5 rounded-xl surface-subtle text-sm text-main focus:outline-none" />`,
+        `<button onclick="closeModal()" class="px-3.5 py-2 rounded-xl surface-subtle text-xs font-bold text-sub">Batal</button>
+         <button onclick="saveBookmark(${sec})" class="px-4 py-2 rounded-xl accent-bg text-xs font-bold">Simpan</button>`
+      );
+      setTimeout(() => document.getElementById('bm-input')?.focus(), 80);
+    }
+    function saveBookmark(sec) {
+      const note = (document.getElementById('bm-input')?.value || '').trim() || 'Momen Penting';
+      liveBookmarks.push({ timeSec: sec, note });
+      closeModal();
+      document.getElementById('live-bm-section').classList.remove('hidden');
+      document.getElementById('live-bm-count').textContent = liveBookmarks.length;
+      document.getElementById('live-bm-list').innerHTML = liveBookmarks.map(b => `
+        <div class="flex items-center justify-between text-xs surface-subtle px-3 py-1.5 rounded-xl">
+          <span class="text-main truncate">${escapeHtml(b.note)}</span>
+          <span class="font-mono-code font-bold ml-2" style="color: var(--amber);">${formatTime(b.timeSec)}</span>
+        </div>`).join('');
+      showToast(`Momen ditandai di ${formatTime(sec)}`);
+    }
+
+    function initCanvas() {
+      const c = document.getElementById('waveform-canvas');
+      if (!c) return;
+      const r = c.parentElement.getBoundingClientRect();
+      c.width = Math.max(200, r.width); c.height = Math.max(80, r.height);
+      if (!isRecording) clearCanvas();
+    }
+
+    function clearCanvas() {
+      const c = document.getElementById('waveform-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--border-color');
+      ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.moveTo(0, c.height / 2); ctx.lineTo(c.width, c.height / 2); ctx.stroke();
+    }
+
+    function drawWaveformLoop() {
+      if (!isRecording) return;
+      animId = requestAnimationFrame(drawWaveformLoop);
+
+      const pre = new Float32Array(preAnalyser.fftSize);
+      preAnalyser.getFloatTimeDomainData(pre);
+      let sq = 0; for (let i = 0; i < pre.length; i++) sq += pre[i] * pre[i];
+      const db = Math.max(-60, Math.min(0, 20 * Math.log10(Math.sqrt(sq / pre.length) + 1e-6)));
+
+      const gatePill = document.getElementById('gate-status-pill');
+      if (currentAudioMode === 'extreme' && !isPaused && audioCtx) {
+        const now = audioCtx.currentTime;
+        if (db < gateThresholdDb) {
+          gateNode.gain.setTargetAtTime(0.04, now, 0.04);
+          gatePill.textContent = 'Gate: Redam';
+        } else {
+          gateNode.gain.setTargetAtTime(1.0, now, 0.015);
+          gatePill.textContent = 'Gate: Aktif';
+        }
+      } else {
+        gatePill.textContent = 'Gate: Siaga';
+      }
+
+      const pct = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
+      document.getElementById('db-meter-fill').style.width = `${isPaused ? 0 : pct}%`;
+      document.getElementById('db-badge').textContent = `${Math.round(db)} dB`;
+
+      const post = new Uint8Array(postAnalyser.fftSize);
+      postAnalyser.getByteTimeDomainData(post);
+      const c = document.getElementById('waveform-canvas');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+      ctx.beginPath();
+      const sw = c.width / post.length;
+      let x = 0;
+      for (let i = 0; i < post.length; i++) {
+        const y = (post[i] / 128.0) * (c.height / 2);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        x += sw;
+      }
+      ctx.stroke();
+    }
+
+    async function handleImportAudio(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      ev.target.value = '';
+      try {
+        const url = URL.createObjectURL(file);
+        const dur = await new Promise(res => {
+          const a = new Audio(url);
+          a.onloadedmetadata = () => { URL.revokeObjectURL(url); res(a.duration || 1); };
+          a.onerror = () => { URL.revokeObjectURL(url); res(1); };
+        });
+        const now = Date.now();
+        const rec = {
+          id: 'imp-' + now,
+          title: file.name.replace(/\.[^/.]+$/, ''),
+          tag: 'Rapat',
+          createdAt: now,
+          duration: Math.round(dur),
+          audioMode: 'normal',
+          mimeType: file.type || 'audio/mpeg',
+          audioBlob: file,
+          bookmarks: [],
+          status: 'offline',
+          topicImageUrl: null,
+          chatHistory: [],
+          analysis: null
+        };
+        await saveRecording(rec);
+        showToast('File audio berhasil diimpor');
+        openDetail(rec.id);
+      } catch (e) {
+        showToast('Gagal mengimpor file', 'error');
+      }
+    }
+
+    /* =========================================================================
+       DETAIL VIEW & PRO AUDIO PLAYER
+       ========================================================================= */
+    async function openDetail(id) {
+      const all = await getAllRecordings();
+      const rec = all.find(r => r.id === id);
+      if (!rec) return;
+      currentRec = rec;
+      switchView('detail');
+      switchDetailTab('visual');
+
+      const audioEl = document.getElementById('detail-audio');
+      if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+      if (rec.audioBlob) {
+        currentAudioUrl = URL.createObjectURL(rec.audioBlob);
+        audioEl.src = currentAudioUrl;
+      }
+      speedIdx = 1; audioEl.playbackRate = 1;
+      document.getElementById('player-speed').textContent = '1x';
+      document.getElementById('player-progress').style.width = '0%';
+      document.getElementById('player-cur').textContent = '00:00';
+      document.getElementById('player-dur').textContent = formatTime(rec.duration);
+      document.getElementById('player-play-icon').setAttribute('data-lucide', 'play');
+
+      renderDetailUI();
+      lucide.createIcons();
+    }
+
+    function renderDetailUI() {
+      const rec = currentRec;
+      if (!rec) return;
+
+      document.getElementById('detail-title').textContent = rec.title;
+      document.getElementById('detail-tag-pill').textContent = rec.tag || 'Rapat';
+      document.getElementById('detail-meta').textContent = `${formatDate(rec.createdAt)} • ${DSP_MODES[rec.audioMode]?.label || 'Normal'} • ${formatTime(rec.duration)}`;
+      document.getElementById('detail-status-pill').textContent = rec.status === 'analyzed' ? 'AI & Visual Siap' : 'Offline';
+      document.getElementById('btn-run-ai-text').textContent = rec.status === 'analyzed' ? 'Analisis Ulang dengan AI' : 'Analisis Lengkap dengan AI (Transkrip + Visual Topik)';
+
+      // Timeline Bookmark Dots
+      const dur = Math.max(1, rec.duration);
+      document.getElementById('player-bm-layer').innerHTML = (rec.bookmarks || []).map(b => {
+        const left = Math.min(98, Math.max(1, (b.timeSec / dur) * 100));
+        return `<span style="left:${left}%; background-color: var(--amber);" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full border border-white"></span>`;
+      }).join('');
+
+      // Topic Illustration Image
+      const imgEl = document.getElementById('topic-image-el');
+      const phEl = document.getElementById('topic-image-placeholder');
+      if (rec.topicImageUrl) {
+        imgEl.src = rec.topicImageUrl;
+        imgEl.classList.remove('hidden');
+        phEl.classList.add('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+        phEl.classList.remove('hidden');
+      }
+
+      // Bookmarks List
+      const bmEl = document.getElementById('summary-bookmarks');
+      bmEl.innerHTML = (rec.bookmarks?.length)
+        ? rec.bookmarks.map(b => `
+          <button onclick="seekAndPlay(${b.timeSec})" class="w-full flex items-center justify-between p-2.5 rounded-xl surface-subtle text-left">
+            <span class="text-xs font-semibold text-main">${escapeHtml(b.note)}</span>
+            <span class="text-xs font-mono-code font-bold" style="color: var(--amber);">${formatTime(b.timeSec)}</span>
+          </button>`).join('')
+        : '<p class="text-xs text-dim">Tidak ada momen yang ditandai.</p>';
+
+      const a = rec.analysis;
+      if (!a) {
+        document.getElementById('visual-topic-cards').innerHTML = '<p class="text-xs text-dim col-span-2">Analisis rekaman dengan AI untuk melihat papan infografis topik.</p>';
+        document.getElementById('summary-exec').textContent = 'Belum dianalisis oleh AI.';
+        document.getElementById('summary-points').innerHTML = '<li class="text-xs text-dim">Belum tersedia.</li>';
+        document.getElementById('summary-actions').innerHTML = '<p class="text-xs text-dim">Belum tersedia.</p>';
+        document.getElementById('transcript-container').innerHTML = '<div class="surface-card rounded-2xl p-6 text-center text-xs text-dim">Transkrip akan muncul setelah dianalisis AI.</div>';
+        document.getElementById('mermaid-output').innerHTML = '<p class="text-xs text-dim py-6">Mind Map belum tersedia.</p>';
+        renderChatHistory();
+        return;
+      }
+
+      // Visual Topic Cards
+      const cards = a.visualCards || (a.keyPoints || []).map((kp, i) => ({ step: `0${i+1}`, title: `Poin ${i+1}`, desc: kp }));
+      document.getElementById('visual-topic-cards').innerHTML = cards.map(c => `
+        <div class="surface-subtle rounded-2xl p-3.5 space-y-1.5">
+          <span class="inline-block text-[10px] font-mono-code font-bold px-2 py-0.5 rounded-md accent-bg">${escapeHtml(c.step || '•')}</span>
+          <h4 class="text-xs font-extrabold text-main">${escapeHtml(c.title)}</h4>
+          <p class="text-[11px] text-sub leading-relaxed">${escapeHtml(c.desc)}</p>
+        </div>`).join('');
+
+      // Summary
+      document.getElementById('summary-exec').textContent = a.executiveSummary || '-';
+      document.getElementById('summary-points').innerHTML = (a.keyPoints || []).map(p => `
+        <li class="flex items-start gap-2">
+          <span class="w-1.5 h-1.5 rounded-full mt-2 shrink-0" style="background-color: var(--accent);"></span>
+          <span class="leading-relaxed">${escapeHtml(p)}</span>
+        </li>`).join('');
+
+      document.getElementById('summary-actions').innerHTML = (a.actionItems || []).map((it, idx) => `
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl surface-subtle cursor-pointer">
+          <input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleAction(${idx})" class="mt-0.5 w-4 h-4 accent-teal-600 rounded" />
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-semibold ${it.done ? 'line-through text-dim' : 'text-main'}">${escapeHtml(it.task)}</p>
+            ${it.assignee ? `<span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-md accent-soft-bg">PIC: ${escapeHtml(it.assignee)}</span>` : ''}
+          </div>
+        </label>`).join('') || '<p class="text-xs text-dim">Tidak ada daftar tugas.</p>';
+
+      renderTranscript();
+      renderChatHistory();
+      setTimeout(() => { renderMindMap(); renderCharts(); }, 60);
+    }
+
+    function renderTranscript() {
+      const a = currentRec?.analysis;
+      if (!a?.transcript) return;
+      const spMap = {};
+      (a.speakers || []).forEach((s, i) => spMap[s.id] = { name: s.name, color: SPEAKER_PALETTE[i % SPEAKER_PALETTE.length] });
+
+      document.getElementById('transcript-container').innerHTML = a.transcript.map((row, idx) => {
+        const sp = spMap[row.speakerId] || { name: row.speakerId, color: SPEAKER_PALETTE[0] };
+        return `
+          <div id="tr-row-${idx}" data-start="${row.startSec}" onclick="seekAndPlay(${row.startSec})" class="tr-row surface-card rounded-2xl p-3.5 cursor-pointer space-y-1.5 transition-all">
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="event.stopPropagation(); openBulkRenameSpeakersModal()" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full text-white" style="background-color:${sp.color};">
+                ${escapeHtml(sp.name)}
+              </button>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-mono-code font-semibold text-dim">[${escapeHtml(row.timestamp || formatTime(row.startSec))}]</span>
+                <button onclick="event.stopPropagation(); openEditTranscriptLine(${idx})" class="no-print text-dim hover:text-main" title="Edit Teks">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            <p class="text-sm text-main leading-relaxed">${escapeHtml(row.text)}</p>
+          </div>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function switchDetailTab(tab) {
+      ['visual', 'summary', 'transcript', 'ask'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`dtab-${t}`);
+        btn.className = t === tab
+          ? 'py-2 rounded-xl text-[11px] font-bold accent-bg transition-all'
+          : 'py-2 rounded-xl text-[11px] font-semibold text-sub transition-all';
+      });
+      if (tab === 'visual') setTimeout(() => { renderMindMap(); renderCharts(); }, 60);
+      lucide.createIcons();
+    }
+
+    async function toggleAction(idx) {
+      currentRec.analysis.actionItems[idx].done = !currentRec.analysis.actionItems[idx].done;
+      await saveRecording(currentRec);
+      renderDetailUI();
+    }
+
+    function setupAudioPlayer() {
+      const a = document.getElementById('detail-audio');
+      a.addEventListener('timeupdate', () => {
+        const cur = a.currentTime || 0;
+        const dur = a.duration || currentRec?.duration || 1;
+        document.getElementById('player-progress').style.width = `${Math.min(100, (cur / dur) * 100)}%`;
+        document.getElementById('player-cur').textContent = formatTime(cur);
+        highlightTranscript(cur);
+      });
+      a.addEventListener('ended', () => {
+        document.getElementById('player-play-icon').setAttribute('data-lucide', 'play');
+        lucide.createIcons();
+      });
+    }
+
+    function togglePlayAudio() {
+      const a = document.getElementById('detail-audio');
+      if (!a.src) return;
+      if (a.paused) { a.play(); document.getElementById('player-play-icon').setAttribute('data-lucide', 'pause'); }
+      else { a.pause(); document.getElementById('player-play-icon').setAttribute('data-lucide', 'play'); }
+      lucide.createIcons();
+    }
+
+    function seekAndPlay(sec) {
+      const a = document.getElementById('detail-audio');
+      if (!a.src) return;
+      a.currentTime = Math.max(0, sec); a.play();
+      document.getElementById('player-play-icon').setAttribute('data-lucide', 'pause');
+      lucide.createIcons();
+    }
+
+    function skipAudio(delta) {
+      const a = document.getElementById('detail-audio');
+      if (!a.src) return;
+      a.currentTime = Math.max(0, Math.min(a.duration || 9999, a.currentTime + delta));
+    }
+
+    function seekFromBar(ev) {
+      const bar = document.getElementById('player-timeline');
+      const ratio = Math.max(0, Math.min(1, (ev.clientX - bar.getBoundingClientRect().left) / bar.clientWidth));
+      const a = document.getElementById('detail-audio');
+      a.currentTime = ratio * (a.duration || currentRec?.duration || 1);
+    }
+
+    function cycleSpeed() {
+      speedIdx = (speedIdx + 1) % playbackRates.length;
+      const r = playbackRates[speedIdx];
+      document.getElementById('detail-audio').playbackRate = r;
+      document.getElementById('player-speed').textContent = `${r}x`;
+    }
+
+    function highlightTranscript(cur) {
+      const rows = document.querySelectorAll('.tr-row');
+      let active = -1;
+      rows.forEach((el, i) => { if (cur >= parseFloat(el.dataset.start || '0')) active = i; });
+      rows.forEach((el, i) => {
+        el.style.borderColor = i === active ? 'var(--accent)' : 'var(--border-color)';
+      });
+    }
+
+    /* =========================================================================
+       EDIT TITLE/TAG, BULK RENAME SPEAKERS & EDIT TRANSCRIPT LINE
+       ========================================================================= */
+    function openEditTitleModal() {
+      const tags = ['Rapat', 'Kuliah', 'Ide', 'Lapangan', 'Wawancara'];
+      openModal(
+        'Edit Judul & Kategori',
+        `<div class="space-y-3">
+          <input type="text" id="edit-title-inp" value="${escapeHtml(currentRec.title)}" class="w-full px-3.5 py-2.5 rounded-xl surface-subtle text-sm text-main focus:outline-none" />
+          <select id="edit-tag-sel" class="w-full px-3.5 py-2.5 rounded-xl surface-subtle text-sm text-main focus:outline-none">
+            ${tags.map(t => `<option value="${t}" ${currentRec.tag === t ? 'selected' : ''}>${t}</option>`).join('')}
+          </select>
+        </div>`,
+        `<button onclick="closeModal()" class="px-3.5 py-2 rounded-xl surface-subtle text-xs font-bold text-sub">Batal</button>
+         <button onclick="saveEditTitle()" class="px-4 py-2 rounded-xl accent-bg text-xs font-bold">Simpan</button>`
+      );
+    }
+    async function saveEditTitle() {
+      const t = document.getElementById('edit-title-inp').value.trim();
+      if (t) currentRec.title = t;
+      currentRec.tag = document.getElementById('edit-tag-sel').value;
+      await saveRecording(currentRec);
+      closeModal();
+      renderDetailUI();
+      showToast('Informasi rekaman diperbarui');
+    }
+
+    function openBulkRenameSpeakersModal() {
+      const sp = currentRec?.analysis?.speakers || [];
+      if (!sp.length) { showToast('Belum ada data pembicara', 'info'); return; }
+      openModal(
+        'Ubah Nama Pembicara Massal',
+        `<div class="space-y-2.5">${sp.map((s, i) => `
+          <div>
+            <label class="text-[11px] font-bold text-dim">Pembicara ${i + 1} (${s.id})</label>
+            <input type="text" data-sp-id="${s.id}" value="${escapeHtml(s.name)}" class="bulk-sp-inp w-full mt-1 px-3 py-2 rounded-xl surface-subtle text-sm text-main focus:outline-none" />
+          </div>`).join('')}</div>`,
+        `<button onclick="closeModal()" class="px-3.5 py-2 rounded-xl surface-subtle text-xs font-bold text-sub">Batal</button>
+         <button onclick="saveBulkSpeakers()" class="px-4 py-2 rounded-xl accent-bg text-xs font-bold">Simpan</button>`
+      );
+    }
+    async function saveBulkSpeakers() {
+      document.querySelectorAll('.bulk-sp-inp').forEach(inp => {
+        const s = currentRec.analysis.speakers.find(x => x.id === inp.dataset.spId);
+        if (s && inp.value.trim()) s.name = inp.value.trim();
+      });
+      await saveRecording(currentRec);
+      closeModal();
+      renderTranscript();
+      renderCharts();
+      showToast('Nama pembicara diperbarui serentak');
+    }
+
+    function openEditTranscriptLine(idx) {
+      const row = currentRec.analysis.transcript[idx];
+      openModal(
+        `Edit Transkrip [${row.timestamp}]`,
+        `<textarea id="edit-tr-ta" rows="4" class="w-full p-3 rounded-xl surface-subtle text-sm text-main focus:outline-none">${escapeHtml(row.text)}</textarea>`,
+        `<button onclick="closeModal()" class="px-3.5 py-2 rounded-xl surface-subtle text-xs font-bold text-sub">Batal</button>
+         <button onclick="saveEditTranscriptLine(${idx})" class="px-4 py-2 rounded-xl accent-bg text-xs font-bold">Simpan</button>`
+      );
+    }
+    async function saveEditTranscriptLine(idx) {
+      const val = document.getElementById('edit-tr-ta').value.trim();
+      if (val) currentRec.analysis.transcript[idx].text = val;
+      await saveRecording(currentRec);
+      closeModal();
+      renderTranscript();
+      showToast('Baris transkrip diperbarui');
+    }
+
+    /* =========================================================================
+       VISUALIZATIONS: MERMAID MIND MAP & CHART.JS (SPEAKER + SENTIMENT)
+       ========================================================================= */
+    async function renderMindMap() {
+      const out = document.getElementById('mermaid-output');
+      const code = currentRec?.analysis?.mindmapCode;
+      if (!code) return;
+      const clean = code.replace(/```mermaid/gi, '').replace(/```/g, '').trim();
+      try {
+        const { svg } = await mermaid.render('mmd-' + Date.now(), clean);
+        out.innerHTML = svg;
+        mermaidZoom = 1; applyMermaidZoom();
+      } catch (e) {
+        const fb = `flowchart TD\n  R["${(currentRec.title || 'Topik').replace(/"/g, '')}"]\n` +
+          (currentRec.analysis.keyPoints || ['Poin Utama']).slice(0, 4).map((p, i) => `  R --> P${i}["${p.replace(/"/g, '').slice(0, 40)}"]`).join('\n');
+        try {
+          const { svg } = await mermaid.render('mmd-fb-' + Date.now(), fb);
+          out.innerHTML = svg;
+        } catch (_) { out.innerHTML = '<p class="text-xs text-dim">Gagal merender Mind Map.</p>'; }
+      }
+    }
+    function zoomMermaid(d) { mermaidZoom = Math.max(0.5, Math.min(2.2, mermaidZoom + d)); applyMermaidZoom(); }
+    function resetMermaidZoom() { mermaidZoom = 1; applyMermaidZoom(); }
+    function applyMermaidZoom() { const s = document.querySelector('#mermaid-output svg'); if (s) s.style.transform = `scale(${mermaidZoom})`; }
+    function downloadMindMapSVG() {
+      const s = document.querySelector('#mermaid-output svg');
+      if (!s) { showToast('Mind Map belum tersedia', 'error'); return; }
+      const blob = new Blob([new XMLSerializer().serializeToString(s)], { type: 'image/svg+xml;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `${(currentRec.title || 'mindmap').replace(/\s+/g, '_')}.svg`; a.click();
+      showToast('Mind Map SVG diunduh');
+    }
+
+    function renderCharts() {
+      const a = currentRec?.analysis;
+      if (!a) return;
+
+      // 1. Speaker Share Doughnut
+      if (speakerChart) { speakerChart.destroy(); speakerChart = null; }
+      const sp = a.speakers || [];
+      if (sp.length) {
+        const colors = sp.map((_, i) => SPEAKER_PALETTE[i % SPEAKER_PALETTE.length]);
+        speakerChart = new Chart(document.getElementById('speaker-chart'), {
+          type: 'doughnut',
+          data: { labels: sp.map(x => x.name), datasets: [{ data: sp.map(x => x.percentage), backgroundColor: colors, borderWidth: 2, borderColor: getComputedStyle(document.documentElement).getPropertyValue('--bg-surface') }] },
+          options: { cutout: '64%', plugins: { legend: { display: false } } }
+        });
+        document.getElementById('speaker-legend').innerHTML = sp.map((s, i) => `
+          <div class="flex items-center justify-between text-xs surface-subtle px-2.5 py-1.5 rounded-xl">
+            <span class="flex items-center gap-1.5 truncate"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${colors[i]}"></span>${escapeHtml(s.name)}</span>
+            <span class="font-mono-code font-bold">${s.percentage}%</span>
+          </div>`).join('');
+      }
+
+      // 2. Sentiment Flow Line Chart
+      if (sentimentChart) { sentimentChart.destroy(); sentimentChart = null; }
+      const sf = a.sentimentFlow || [{ label: 'Awal', score: 65 }, { label: 'Tengah', score: 80 }, { label: 'Akhir', score: 85 }];
+      const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+      sentimentChart = new Chart(document.getElementById('sentiment-chart'), {
+        type: 'line',
+        data: {
+          labels: sf.map(x => x.label),
+          datasets: [{
+            data: sf.map(x => x.score),
+            borderColor: accentColor,
+            backgroundColor: 'rgba(15, 118, 110, 0.12)',
+            fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: accentColor
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { min: 0, max: 100, grid: { display: false } }, x: { grid: { display: false } } }
+        }
+      });
+    }
+
+    /* =========================================================================
+       HYBRID AI ENGINE: AUDIO ANALYSIS + IMAGE GENERATION + TANYA AI CHAT
+       ========================================================================= */
+    function getApiKey() { return (localStorage.getItem('lithnote_api_key') || '').trim(); }
+
+    function blobToBase64(blob) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onloadend = () => res(r.result.split(',')[1]);
+        r.onerror = rej; r.readAsDataURL(blob);
+      });
+    }
+
+    async function fetchBackoff(url, opts, retries = 3) {
+      let delay = 1000;
+      for (let i = 0; i <= retries; i++) {
+        const r = await fetch(url, opts);
+        if (r.ok || (r.status !== 429 && r.status < 500) || i === retries) return r;
+        await new Promise(ok => setTimeout(ok, delay));
+        delay *= 2;
+      }
+    }
+
+    async function analyzeCurrentRecordingWithAI() {
+      if (!currentRec?.audioBlob) { showToast('Audio tidak ditemukan', 'error'); return; }
+      if (!navigator.onLine) { showToast('Anda sedang offline. Sambungkan internet untuk analisis AI.', 'error'); return; }
+      if (!getApiKey()) { showToast('Isi Gemini API Key dulu di menu Pengaturan', 'info'); switchView('settings'); return; }
+
+      const btn = document.getElementById('btn-run-ai');
+      const box = document.getElementById('ai-progress-box');
+      const lbl = document.getElementById('ai-progress-label');
+      const bar = document.getElementById('ai-progress-bar');
+
+      btn.disabled = true; btn.classList.add('opacity-50'); box.classList.remove('hidden');
+
+      try {
+        lbl.textContent = '1/3 Mengonversi audio...'; bar.style.width = '25%';
+        const b64 = await blobToBase64(currentRec.audioBlob);
+
+        lbl.textContent = '2/3 Menganalisis transkrip, pembicara & ringkasan...'; bar.style.width = '60%';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${getApiKey()}`;
+
+        const prompt = `Analisis rekaman audio ini secara mendalam dalam Bahasa Indonesia. Kembalikan JSON terstruktur:
+- title: judul singkat relevan
+- tag: pilih satu dari ["Rapat","Kuliah","Ide","Lapangan","Wawancara"]
+- executiveSummary: ringkasan eksekutif padat
+- keyPoints: array 3-5 poin penting
+- actionItems: array {task, assignee, done:false}
+- visualCards: array 4 objek {step:"01", title, desc} yang merangkum alur kronologis & konsep inti topik
+- speakers: array {id:"S1", name:"Pembicara 1", percentage:angka total 100}
+- sentimentFlow: array 4 titik {label:"00:00", score:0-100}
+- transcript: array {startSec:angka, timestamp:"MM:SS", speakerId:"S1", text}
+- mindmapCode: kode Mermaid.js format "flowchart TD" valid tanpa karakter kutip ganda
+- imagePrompt: deskripsi visual dalam Bahasa Inggris yang jelas untuk menggambar ilustrasi infografis penjelas topik rekaman ini.`;
+
+        const res = await fetchBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: currentRec.mimeType || 'audio/webm', data: b64 } }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'OBJECT',
+                properties: {
+                  title: { type: 'STRING' },
+                  tag: { type: 'STRING' },
+                  executiveSummary: { type: 'STRING' },
+                  keyPoints: { type: 'ARRAY', items: { type: 'STRING' } },
+                  actionItems: { type: 'ARRAY', items: { type: 'OBJECT', properties: { task: { type: 'STRING' }, assignee: { type: 'STRING' }, done: { type: 'BOOLEAN' } } } },
+                  visualCards: { type: 'ARRAY', items: { type: 'OBJECT', properties: { step: { type: 'STRING' }, title: { type: 'STRING' }, desc: { type: 'STRING' } } } },
+                  speakers: { type: 'ARRAY', items: { type: 'OBJECT', properties: { id: { type: 'STRING' }, name: { type: 'STRING' }, percentage: { type: 'NUMBER' } } } },
+                  sentimentFlow: { type: 'ARRAY', items: { type: 'OBJECT', properties: { label: { type: 'STRING' }, score: { type: 'NUMBER' } } } },
+                  transcript: { type: 'ARRAY', items: { type: 'OBJECT', properties: { startSec: { type: 'NUMBER' }, timestamp: { type: 'STRING' }, speakerId: { type: 'STRING' }, text: { type: 'STRING' } } } },
+                  mindmapCode: { type: 'STRING' },
+                  imagePrompt: { type: 'STRING' }
+                }
+              }
+            }
+          })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+
+        currentRec.analysis = parsed;
+        if (parsed.title && currentRec.title.startsWith('Rekaman ')) currentRec.title = parsed.title;
+        if (parsed.tag) currentRec.tag = parsed.tag;
+        currentRec.status = 'analyzed';
+        await saveRecording(currentRec);
+
+        lbl.textContent = '3/3 Membuat gambar ilustrasi penjelas topik...'; bar.style.width = '88%';
+        renderDetailUI();
+        await generateTopicIllustration(true);
+
+        bar.style.width = '100%';
+        showToast('Analisis & Visual Topik selesai!');
+      } catch (e) {
+        showToast('Gagal menganalisis audio. Cek koneksi atau API Key.', 'error');
+      } finally {
+        btn.disabled = false; btn.classList.remove('opacity-50');
+        setTimeout(() => box.classList.add('hidden'), 500);
+      }
+    }
+
+    async function generateTopicIllustration(silent = false) {
+      if (!currentRec) return;
+      if (!navigator.onLine) { if (!silent) showToast('Butuh koneksi internet untuk membuat gambar', 'error'); return; }
+
+      const style = document.getElementById('visual-style-select').value;
+      const loading = document.getElementById('topic-image-loading');
+      loading.classList.remove('hidden');
+
+      try {
+        const baseDesc = currentRec.analysis?.imagePrompt || `${currentRec.title}: ${currentRec.analysis?.executiveSummary || 'Voice note topic visual explainer'}`;
+        const fullPrompt = `Create a clear, visually engaging ${style} that visually explains this topic: ${baseDesc}. Use clean layout, legible Indonesian labels if any, harmonious warm studio colors, high quality editorial visual.`;
+
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${getApiKey()}`;
+        const res = await fetchBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
+            generationConfig: {
+              responseModalities: ['IMAGE'],
+              imageConfig: { aspectRatio: '16:9' }
+            }
+          })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const part = json?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+        if (!part) throw new Error('No image returned');
+
+        currentRec.topicImageUrl = `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+        await saveRecording(currentRec);
+        renderDetailUI();
+        if (!silent) showToast('Gambar penjelas topik berhasil dibuat!');
+      } catch (e) {
+        if (!silent) showToast('Gagal membuat gambar AI. Cek koneksi atau API Key.', 'error');
+      } finally {
+        loading.classList.add('hidden');
+      }
+    }
+
+    function downloadTopicImagePNG() {
+      if (!currentRec?.topicImageUrl) { showToast('Gambar topik belum tersedia', 'error'); return; }
+      const a = document.createElement('a');
+      a.href = currentRec.topicImageUrl;
+      a.download = `${(currentRec.title || 'visual-topik').replace(/\s+/g, '_')}.png`;
+      a.click();
+      showToast('Gambar topik PNG diunduh');
+    }
+
+    /* =========================================================================
+       TANYA AI (INTERACTIVE Q&A CHAT WITH RECORDING)
+       ========================================================================= */
+    function renderChatHistory() {
+      const box = document.getElementById('ask-chat-history');
+      const hist = currentRec?.chatHistory || [];
+      if (hist.length === 0) {
+        box.innerHTML = '<p class="text-xs text-dim text-center py-4">Ajukan pertanyaan apa pun tentang isi rekaman ini.</p>';
+        return;
+      }
+      box.innerHTML = hist.map(m => `
+        <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${m.role === 'user' ? 'accent-bg' : 'surface-subtle text-main'}">
+            ${escapeHtml(m.text)}
+          </div>
+        </div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendQuickQuestion(q) {
+      document.getElementById('ask-ai-input').value = q;
+      sendAskAI();
+    }
+
+    async function sendAskAI() {
+      const inp = document.getElementById('ask-ai-input');
+      const q = inp.value.trim();
+      if (!q || !currentRec) return;
+      if (!currentRec.analysis?.transcript?.length) { showToast('Analisis rekaman dengan AI terlebih dahulu', 'info'); return; }
+      if (!navigator.onLine) { showToast('Butuh internet untuk Tanya AI', 'error'); return; }
+
+      inp.value = '';
+      currentRec.chatHistory = currentRec.chatHistory || [];
+      currentRec.chatHistory.push({ role: 'user', text: q });
+      renderChatHistory();
+
+      const btn = document.getElementById('btn-ask-send');
+      btn.disabled = true;
+
+      try {
+        const transcriptText = currentRec.analysis.transcript.map(t => `[${t.timestamp}] ${t.speakerId}: ${t.text}`).join('\n');
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${getApiKey()}`;
+        const res = await fetchBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: 'Kamu adalah asisten analisis rekaman LithNote. Jawab pertanyaan pengguna secara singkat, akurat, dalam Bahasa Indonesia berdasarkan transkrip berikut, dan sertakan referensi waktu [MM:SS] jika relevan.' }] },
+            contents: [{ role: 'user', parts: [{ text: `Transkrip:\n${transcriptText}\n\nPertanyaan: ${q}` }] }]
+          })
+        });
+        const data = await res.json();
+        const ans = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Maaf, saya tidak menemukan jawabannya di transkrip.';
+        currentRec.chatHistory.push({ role: 'model', text: ans });
+        await saveRecording(currentRec);
+        renderChatHistory();
+      } catch (e) {
+        showToast('Gagal menghubungi AI', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /* =========================================================================
+       GLOBAL SEARCH (JUDUL + TRANSKRIP + BOOKMARK)
+       ========================================================================= */
+    async function runGlobalSearch() {
+      const q = (document.getElementById('global-search-input').value || '').trim().toLowerCase();
+      const all = await getAllRecordings();
+      const box = document.getElementById('global-search-results');
+
+      if (!q) {
+        box.innerHTML = '<div class="surface-card rounded-3xl p-6 text-center text-xs text-dim">Ketik kata kunci untuk mencari di semua judul, transkrip, dan bookmark.</div>';
+        return;
+      }
+
+      const matches = [];
+      all.forEach(r => {
+        const inTitle = r.title.toLowerCase().includes(q);
+        const trMatch = (r.analysis?.transcript || []).find(t => t.text.toLowerCase().includes(q));
+        const bmMatch = (r.bookmarks || []).find(b => b.note.toLowerCase().includes(q));
+        if (inTitle || trMatch || bmMatch) {
+          matches.push({ rec: r, snippet: trMatch ? `[${trMatch.timestamp}] ${trMatch.text}` : bmMatch ? `Bookmark [${formatTime(bmMatch.timeSec)}]: ${bmMatch.note}` : r.analysis?.executiveSummary || 'Cocok di judul rekaman' });
+        }
+      });
+
+      if (!matches.length) {
+        box.innerHTML = '<div class="surface-card rounded-3xl p-6 text-center text-xs text-dim">Tidak ditemukan hasil yang cocok.</div>';
+        return;
+      }
+
+      box.innerHTML = matches.map(m => `
+        <div onclick="openDetail('${m.rec.id}')" class="surface-card rounded-2xl p-4 cursor-pointer space-y-1.5 active:scale-[0.99]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-main">${escapeHtml(m.rec.title)}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full accent-soft-bg">${escapeHtml(m.rec.tag || 'Rapat')}</span>
+          </div>
+          <p class="text-xs text-sub line-clamp-2">${escapeHtml(m.snippet)}</p>
+        </div>`).join('');
+    }
+
+    /* =========================================================================
+       EXPORT VISUAL SUMMARY CARD (PNG) & WHATSAPP COPY
+       ========================================================================= */
+    async function exportVisualSummaryCardPNG() {
+      if (!currentRec) return;
+      const c = document.createElement('canvas');
+      c.width = 1080; c.height = 1350;
+      const ctx = c.getContext('2d');
+
+      // Warm Studio Paper background
+      ctx.fillStyle = '#F7F5F0'; ctx.fillRect(0, 0, 1080, 1350);
+
+      // Header Bar
+      ctx.fillStyle = '#0F766E'; ctx.fillRect(0, 0, 1080, 110);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '800 32px Plus Jakarta Sans, sans-serif';
+      ctx.fillText('LithNote • Kartu Rangkuman Visual', 54, 68);
+
+      // Title & Meta
+      ctx.fillStyle = '#1C1917'; ctx.font = '800 38px Plus Jakarta Sans, sans-serif';
+      ctx.fillText((currentRec.title || '').slice(0, 40), 54, 180);
+      ctx.fillStyle = '#57534E'; ctx.font = '600 20px Plus Jakarta Sans, sans-serif';
+      ctx.fillText(`${formatDate(currentRec.createdAt)}  •  Kategori: ${currentRec.tag || 'Rapat'}  •  Durasi: ${formatTime(currentRec.duration)}`, 54, 218);
+
+      // Draw Topic Image if available
+      let yCursor = 250;
+      if (currentRec.topicImageUrl) {
+        await new Promise(resolve => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            ctx.save();
+            ctx.beginPath(); ctx.roundRect(54, yCursor, 972, 546, 24); ctx.clip();
+            ctx.drawImage(img, 54, yCursor, 972, 546);
+            ctx.restore();
+            resolve();
+          };
+          img.onerror = resolve;
+          img.src = currentRec.topicImageUrl;
+        });
+        yCursor += 584;
+      }
+
+      // Summary Box
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.roundRect(54, yCursor, 972, 460, 24); ctx.fill();
+      ctx.strokeStyle = '#E6E2D8'; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.fillStyle = '#0F766E'; ctx.font = '800 22px Plus Jakarta Sans, sans-serif';
+      ctx.fillText('RINGKASAN & POIN UTAMA', 86, yCursor + 48);
+
+      ctx.fillStyle = '#1C1917'; ctx.font = '500 21px Plus Jakarta Sans, sans-serif';
+      const summary = currentRec.analysis?.executiveSummary || 'Belum dianalisis AI.';
+      yCursor = drawWrappedText(ctx, summary, 86, yCursor + 88, 908, 30, 4);
+
+      yCursor += 26;
+      const points = (currentRec.analysis?.keyPoints || []).slice(0, 4);
+      points.forEach(p => {
+        yCursor = drawWrappedText(ctx, `• ${p}`, 86, yCursor, 908, 28, 2) + 10;
+      });
+
+      const a = document.createElement('a');
+      a.href = c.toDataURL('image/png');
+      a.download = `LithNote_${(currentRec.title || 'rangkuman').replace(/\s+/g, '_')}.png`;
+      a.click();
+      showToast('Kartu Rangkuman PNG disimpan!');
+    }
+
+    function drawWrappedText(ctx, text, x, y, maxW, lineH, maxLines) {
+      const words = String(text).split(' ');
+      let line = '', count = 0;
+      for (let i = 0; i < words.length; i++) {
+        const test = line + words[i] + ' ';
+        if (ctx.measureText(test).width > maxW && i > 0) {
+          ctx.fillText(line, x, y);
+          line = words[i] + ' '; y += lineH; count++;
+          if (count >= maxLines) return y;
+        } else line = test;
+      }
+      ctx.fillText(line, x, y);
+      return y + lineH;
+    }
+
+    function copyForWhatsApp() {
+      if (!currentRec) return;
+      const a = currentRec.analysis;
+      let txt = `*${currentRec.title}* (${currentRec.tag || 'Rapat'})\n_${formatDate(currentRec.createdAt)} • ${formatTime(currentRec.duration)}_\n\n`;
+      if (a) {
+        txt += `*Ringkasan:*\n${a.executiveSummary}\n\n*Poin Penting:*\n` + (a.keyPoints || []).map(p => `• ${p}`).join('\n');
+        if (a.actionItems?.length) txt += `\n\n*Daftar Tugas:*\n` + a.actionItems.map(i => `${i.done ? '✅' : '⬜'} ${i.task}${i.assignee ? ` (${i.assignee})` : ''}`).join('\n');
+      }
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      showToast('Teks rangkuman disalin untuk WhatsApp');
+    }
+
+    /* =========================================================================
+       SETTINGS HELPERS
+       ========================================================================= */
+    function saveApiKey() {
+      localStorage.setItem('lithnote_api_key', document.getElementById('setting-api-key').value.trim());
+      showToast('API Key disimpan');
+    }
+
+    async function updateStorageUsage() {
+      const all = await getAllRecordings();
+      let bytes = 0;
+      all.forEach(r => { if (r.audioBlob) bytes += r.audioBlob.size; });
+      document.getElementById('storage-usage-text').textContent = `${all.length} rekaman (${(bytes / (1024 * 1024)).toFixed(2)} MB)`;
+    }
+
+    async function restoreDemoData() {
+      await seedRichDemos();
+      await renderHomeList();
+      await updateStorageUsage();
+      showToast('2 Data demo bergambar dimuat ulang');
+    }
+
+    function confirmClearAll() {
+      openModal(
+        'Hapus Semua Data?',
+        '<p>Seluruh rekaman audio, gambar visual, dan riwayat chat akan dihapus permanen.</p>',
+        `<button onclick="closeModal()" class="px-3.5 py-2 rounded-xl surface-subtle text-xs font-bold text-sub">Batal</button>
+         <button onclick="execClearAll()" class="px-4 py-2 rounded-xl record-bg text-xs font-bold">Hapus Semua</button>`
+      );
+    }
+    async function execClearAll() {
+      await clearAllDB();
+      closeModal();
+      await renderHomeList();
+      await updateStorageUsage();
+      showToast('Semua data dihapus');
+    }
+
+    /* =========================================================================
+       PWA, WAKE LOCK, DOWNLOAD AUDIO, EXPORT TXT & BACKUP/RESTORE
+       ========================================================================= */
+    let wakeLockSentinel = null;
+    async function setWakeLock(active) {
+      const pill = document.getElementById('wake-status-pill');
+      if (!('wakeLock' in navigator)) return;
+      try {
+        if (active && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          if (pill) pill.classList.remove('hidden');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+            if (pill) pill.classList.add('hidden');
+          });
+        } else if (!active && wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+          if (pill) pill.classList.add('hidden');
+        }
+      } catch (_) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && isRecording && !isPaused) {
+        setWakeLock(true);
+      }
+    });
+
+    function downloadCurrentAudio() {
+      if (!currentRec?.audioBlob) { showToast('File audio tidak tersedia', 'error'); return; }
+      const ext = (currentRec.mimeType || '').includes('wav') ? 'wav' : (currentRec.mimeType || '').includes('mp3') || (currentRec.mimeType || '').includes('mpeg') ? 'mp3' : 'webm';
+      const url = URL.createObjectURL(currentRec.audioBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(currentRec.title || 'LithNote_Audio').replace(/[^a-zA-Z0-9_-]/g, '_')}.${ext}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast('File audio diunduh');
+    }
+
+    function exportTranscriptTXT() {
+      const tr = currentRec?.analysis?.transcript;
+      if (!tr || !tr.length) { showToast('Transkrip belum tersedia', 'info'); return; }
+      const spMap = {};
+      (currentRec.analysis.speakers || []).forEach(s => spMap[s.id] = s.name);
+      let out = `${currentRec.title}\nTanggal: ${formatDate(currentRec.createdAt)}\nKategori: ${currentRec.tag || 'Rapat'}\n\n=== TRANSKRIP ===\n\n`;
+      out += tr.map(r => `[${r.timestamp || formatTime(r.startSec)}] ${spMap[r.speakerId] || r.speakerId}:\n${r.text}`).join('\n\n');
+      const blob = new Blob([out], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Transkrip_${(currentRec.title || 'LithNote').replace(/[^a-zA-Z0-9_-]/g, '_')}.txt`;
+      a.click();
+      showToast('Transkrip .TXT diunduh');
+    }
+
+    async function exportBackupJSON() {
+      const all = await getAllRecordings();
+      const clean = all.map(({ audioBlob, ...rest }) => rest);
+      const blob = new Blob([JSON.stringify({ app: 'LithNote', exportedAt: Date.now(), recordings: clean }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `LithNote_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast(`Backup ${clean.length} catatan diunduh`);
+    }
+
+    async function importBackupJSON(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      ev.target.value = '';
+      try {
+        const parsed = JSON.parse(await file.text());
+        const list = Array.isArray(parsed) ? parsed : (parsed.recordings || []);
+        if (!list.length) throw new Error('Kosong');
+        for (const rec of list) {
+          if (rec.id && rec.title) await saveRecording(rec);
+        }
+        await renderHomeList();
+        await updateStorageUsage();
+        showToast(`${list.length} catatan berhasil dipulihkan!`);
+      } catch (_) {
+        showToast('File backup JSON tidak valid', 'error');
+      }
+    }
+
+    // Service Worker & PWA Install Prompt
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('btn-install-pwa')?.classList.remove('hidden');
+    });
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const res = await deferredInstallPrompt.userChoice;
+      if (res.outcome === 'accepted') {
+        document.getElementById('btn-install-pwa')?.classList.add('hidden');
+        showToast('LithNote sedang dipasang...');
+      }
+      deferredInstallPrompt = null;
+    }
+
+    window.addEventListener('appinstalled', () => {
+      document.getElementById('btn-install-pwa')?.classList.add('hidden');
+      showToast('LithNote berhasil dipasang di HP!');
+    });
+  </script>
+</body>
+</html>
